@@ -91,6 +91,7 @@ class LightGBMForecaster:
             "num_leaves": self.params["num_leaves"], "min_data_in_leaf": 200,
             "feature_fraction": 0.9, "bagging_fraction": 0.8, "bagging_freq": 1,
             "seed": self.seed, "verbose": -1, "num_threads": 0,
+            "deterministic": True, "force_row_wise": True,  # same model on every rerun
         }
         rounds = max_rounds or self.params["n_estimators"]
         t0 = time.perf_counter()

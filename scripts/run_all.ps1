@@ -42,6 +42,7 @@ Step "baselines" @("-m", "ftr.forecast_eval", "--models", "freeflow", "histavg",
 if (-not $SkipTraining) {
     Step "LSTM" @("-m", "ftr.train", "--model", "lstm")
     Step "Graph WaveNet" @("-m", "ftr.train", "--model", "gwnet")
+    Step "LSTM sweep (lr x hidden)" @("-m", "ftr.sweep")
 }
 Step "forecast table" @("-m", "ftr.forecast_eval", "--combine", "lstm", "gwnet")
 
@@ -49,14 +50,20 @@ Step "forecast table" @("-m", "ftr.forecast_eval", "--combine", "lstm", "gwnet")
 Step "road network" @("-m", "ftr.routing.graph")
 Step "regret, all methods" @("-m", "ftr.routing.regret", "--methods", "freeflow", "snaive", "histavg", "lgbm", "lstm", "gwnet")
 Step "regret, 1 January" @("-m", "ftr.routing.regret", "--methods", "freeflow", "snaive", "histavg", "lgbm", "lstm", "gwnet", "--days", "2025-01-01", "--n", "300", "--out", "regret_jan1")
+Step "paired bootstrap CIs" @("-m", "ftr.stats")
 
-# 4) ablations
+# 4) ablations: features and horizon on the LSTM, graph and edge-speed method on GWNet.
+#    Existing ablation predictions are reused unless -SkipTraining is off and they are missing.
 if (-not $SkipAblations) {
-    Step "ablations" @("-m", "ftr.ablations")
+    Step "ablations, LSTM" @("-m", "ftr.ablations", "--model", "lstm", "--only", "noholiday", "noweather", "h1day", "h7day")
+    Step "ablations, GWNet" @("-m", "ftr.ablations", "--model", "gwnet", "--only", "nograph", "rawspeed")
+    Step "ablation CIs, LSTM" @("-m", "ftr.stats", "--reference", "lstm", "--models", "lstm_noholiday", "lstm_noweather", "--regret", "regret_ablation_lstm", "--out", "paired_ci_ablation_lstm")
+    Step "ablation CIs, GWNet" @("-m", "ftr.stats", "--reference", "gwnet", "--models", "gwnet_nograph", "--regret", "regret_ablation_gwnet", "--out", "paired_ci_ablation_gwnet")
 }
 
 # 5) figures and demo
 Step "result figures" @("-m", "ftr.viz.figures")
+Step "method schema" @("-m", "ftr.viz.schema")
 Step "example route" @("-m", "ftr.viz.routes", "--methods", "freeflow", "histavg", "gwnet")
 Step "demo map" @("-m", "ftr.viz.demo")
 Write-Host "All done. Tables in outputs\metrics, figures in outputs\figures." -ForegroundColor Green

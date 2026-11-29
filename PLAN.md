@@ -94,18 +94,18 @@ Faz 2–3 ve Faz 3–4 paralel yürür. Faz 3'ün ilk iş günü sadece OSM ağ�
 - [x] Graph WaveNet (genişletilmiş nedensel TCN + difüzyon GCN, geohash komşuluk + öğrenilen komşuluk)
 - [x] 8 GB'a sığma testi: N=500, batch 16 ile bellek ölçümü; sığmazsa batch ya da N düşür (N=516: GWNet 6,4 GB, LSTM 7,2 GB → hücre alt-örneklemesiyle küçüldü)
 - [x] Kısa deneme (1–2 epoch) → tam eğitim (izin alarak)
-- [ ] Doğrulamada küçük hiperparametre taraması (öğrenme oranı, gizli boyut), en fazla 4–6 koşu (LSTM'de, GPU boşalınca)
+- [x] Doğrulamada küçük hiperparametre taraması (öğrenme oranı, gizli boyut), en fazla 4–6 koşu (LSTM'de 6 koşu; doğrulama seçimi teste taşınmıyor, ana model varsayılan ayarda kaldı)
 - [x] Test sonuçları `outputs/metrics/forecast_all.csv`
 
 **Kontrol:** En az bir DL modeli tarihsel ortalamayı test MAE'de geçiyor. Geçemiyorsa bu da bir sonuçtur, ama nedenini (veri azlığı, gürültü) analiz et.
 
 ## Faz 5: Deneyler, ablation, figürler, demo (12–17 Aralık)
 
-- [ ] Tüm yöntemlerle regret deneyi (Ocak 2025, 1 Ocak ayrı raporlanır)
-- [ ] Ablation'lar: tatil özelliği yok, hava yok, graf yok (Graph WaveNet birim matrisle), 1 ve 7 gün ufuk, oran yerine ham hücre hızı
-- [ ] Figürler: hücre haritası, saatlik hız profili (gerçek ve tahmin), MAE–saat grafiği, regret dağılımı (kutu ya da CDF), örnek rota haritası
-- [ ] Demo: folium HTML (başlangıç–varış ve kalkış saati seç; tarihsel ortalama, Graph WaveNet ve oracle rotası süreleriyle). Zaman kalırsa Streamlit
-- [ ] `scripts/run_all.ps1` her şeyi baştan üretiyor
+- [x] Tüm yöntemlerle regret deneyi (Ocak 2025, 1 Ocak ayrı raporlanır)
+- [x] Ablation'lar: tatil özelliği yok, hava yok, graf yok (Graph WaveNet birim matrisle), 1 ve 7 gün ufuk, oran yerine ham hücre hızı (tatil/hava/ufuk LSTM'de, graf ve ham hız GWNet'te)
+- [x] Figürler: hücre haritası, saatlik hız profili (gerçek ve tahmin), MAE–saat grafiği, regret dağılımı (kutu ya da CDF), örnek rota haritası (+ yöntem şeması, MAE–ETA–regret nokta grafiği)
+- [x] Demo: folium HTML (başlangıç–varış ve kalkış saati seç; tarihsel ortalama, Graph WaveNet ve oracle rotası süreleriyle). Zaman kalırsa Streamlit (Streamlit yapılmadı)
+- [x] `scripts/run_all.ps1` her şeyi baştan üretiyor (`-SkipDownload -SkipTraining` ile 21 dk'da hatasız doğrulandı)
 
 **Kontrol:** Her ablation için tek satırlık sonuç `docs/LOG.md`'de.
 

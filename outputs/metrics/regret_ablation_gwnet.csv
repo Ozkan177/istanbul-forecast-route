@@ -1,0 +1,4 @@
+method,speed_method,queries,mean_regret_s,p90_regret_s,mean_regret_pct,zero_regret_share,same_route_share,mean_eta_err_s,mean_eta_err_pct,mean_oracle_min,mean_plan_ms
+gwnet,ratio,1000,6.1905,21.1448,0.4039,0.7340,0.6790,58.9506,4.3197,22.8820,38.3239
+gwnet_nograph,ratio,1000,5.9450,18.7046,0.3937,0.7490,0.6960,58.0437,4.2236,22.8820,38.1393
+histavg,ratio,1000,6.6091,21.1082,0.4187,0.7290,0.6800,72.1634,5.0399,22.8820,37.9858

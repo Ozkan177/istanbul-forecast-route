@@ -1,0 +1,4 @@
+metric,model,reference,units,mean_diff,ci_low,ci_high,better_share,significant
+test MAE per day (km/h),gwnet_nograph,gwnet,31,-0.0586,-0.0781,-0.0371,0.8387,True
+"regret per query (s), regret_ablation_gwnet",gwnet_nograph,gwnet,1000,-0.2455,-0.8409,0.3376,0.0550,False
+"ETA error per query (s), regret_ablation_gwnet",gwnet_nograph,gwnet,1000,-0.9068,-2.8348,1.0068,0.5210,False

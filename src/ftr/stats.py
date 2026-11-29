@@ -44,6 +44,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--reference", default="histavg")
     ap.add_argument("--models", nargs="+", default=["lgbm", "lstm", "gwnet", "snaive", "freeflow"])
     ap.add_argument("--regret", default="regret", help="name of the regret run")
+    ap.add_argument("--out", default="paired_ci", help="output table name in outputs/metrics")
     args = ap.parse_args(argv)
     cfg = load_config(args.config)
     out = Path(cfg["paths"]["outputs"])
@@ -72,7 +73,7 @@ def main(argv: list[str] | None = None) -> int:
                          "ci_high": hi, "better_share": float((d < 0).mean())})
     out_df = pd.DataFrame(rows)
     out_df["significant"] = (out_df.ci_high < 0) | (out_df.ci_low > 0)
-    path = out / "metrics" / "paired_ci.csv"
+    path = out / "metrics" / f"{args.out}.csv"
     out_df.to_csv(path, index=False, float_format="%.4f")
     print(out_df.round(3).to_string(index=False))
     return 0

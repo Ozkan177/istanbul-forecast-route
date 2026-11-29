@@ -1,0 +1,9 @@
+ablation,model,test_mae,test_mae_peak,test_mae_jan1,mean_regret_s,p90_regret_s,mean_eta_err_pct
+full model,lstm,2.5313,2.6724,3.1087,6.0329,18.5120,4.2108
+noholiday,lstm_noholiday,2.6115,2.8502,5.7739,7.6872,22.9430,4.8154
+noweather,lstm_noweather,2.5542,2.6481,3.3647,7.1979,20.3288,4.4802
+h1day,lstm_h1day,2.4201,,,5.9786,19.0001,3.8187
+h7day,lstm_h7day,2.6209,,,6.5346,21.4209,4.7804
+full model,gwnet,2.5484,2.7264,3.1266,6.1905,21.1448,4.3197
+nograph,gwnet_nograph,2.4899,2.6257,3.0027,5.9450,18.7046,4.2236
+rawspeed,gwnet,2.5484,2.7264,3.1266,7.8644,24.0513,4.4691

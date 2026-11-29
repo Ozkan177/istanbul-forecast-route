@@ -1,0 +1,7 @@
+metric,model,reference,units,mean_diff,ci_low,ci_high,better_share,significant
+test MAE per day (km/h),lstm_noholiday,lstm,31,0.0808,-0.0257,0.2681,0.6774,False
+test MAE per day (km/h),lstm_noweather,lstm,31,0.0229,-0.0099,0.0592,0.5161,False
+"regret per query (s), regret_ablation_lstm",lstm_noholiday,lstm,1000,1.6543,0.3324,3.4601,0.0330,True
+"regret per query (s), regret_ablation_lstm",lstm_noweather,lstm,1000,1.1650,0.1766,2.2855,0.0400,True
+"ETA error per query (s), regret_ablation_lstm",lstm_noholiday,lstm,1000,9.4384,6.7266,12.3498,0.4450,True
+"ETA error per query (s), regret_ablation_lstm",lstm_noweather,lstm,1000,4.9991,2.0417,8.0629,0.5110,True
