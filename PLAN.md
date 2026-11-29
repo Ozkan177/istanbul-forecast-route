@@ -73,15 +73,15 @@ Faz 2–3 ve Faz 3–4 paralel yürür. Faz 3'ün ilk iş günü sadece OSM ağ�
 
 **Hedef:** Herhangi bir hız tahminini alıp rota çizen ve regret hesaplayan hat.
 
-- [ ] OSMnx ile bölgenin sürüş ağı (+1 km tampon), en büyük güçlü bağlı bileşen, OSM serbest akış hızları, önbellek
-- [ ] Kenar → hücre eşleme: kenar boyunca 25 m'de bir nokta, geohash-6, uzunluk payı (paylar toplamı 1)
-- [ ] Kenar hız tablosu `[E, 24]`: "oran" yöntemi (OSM serbest akış × hücre hızı / hücre serbest akış), ablation için ham hücre hızı
-- [ ] FIFO adım-hız modeliyle kenar geçiş süresi (saat sınırını geçebilir)
-- [ ] NumPy/CSR üzerinde zamana bağlı A* (heapq); sezgisel = kuş uçuşu / ağdaki en yüksek hız
-- [ ] Regret: 1.000 rastgele başlangıç–varış çifti (≥ 3 km), kalkış 06–22, her yöntemin rotası gerçek hızlarla yeniden zamanlanır; oracle = gerçek hızla çizilen rota
-- [ ] Metrikler: ortalama regret, p90, sıfır regret oranı, ETA hatası
-- [ ] Testler: sabit hızda TD-A* = Dijkstra, saat sınırı geçişi, regret ≥ 0
-- [ ] Önce baseline'larla (serbest akış, tarihsel ortalama) tam çalışır hale getir
+- [x] OSMnx ile bölgenin sürüş ağı (+1 km tampon), en büyük güçlü bağlı bileşen, OSM serbest akış hızları, önbellek (Metrobüs şeridi `busway` çıkarıldı)
+- [x] Kenar → hücre eşleme: kenar boyunca 25 m'de bir nokta, geohash-6, uzunluk payı (paylar toplamı 1)
+- [x] Kenar hız tablosu `[E, 24]`: "oran" yöntemi (OSM serbest akış × hücre hızı / hücre serbest akış), ablation için ham hücre hızı
+- [x] FIFO adım-hız modeliyle kenar geçiş süresi (saat sınırını geçebilir)
+- [x] NumPy/CSR üzerinde zamana bağlı A* (heapq); sezgisel = kuş uçuşu / ağdaki en yüksek hız
+- [x] Regret: 1.000 rastgele başlangıç–varış çifti (≥ 3 km), kalkış 06–22, her yöntemin rotası gerçek hızlarla yeniden zamanlanır; oracle = gerçek hızla çizilen rota
+- [x] Metrikler: ortalama regret, p90, sıfır regret oranı, ETA hatası
+- [x] Testler: sabit hızda TD-A* = Dijkstra, saat sınırı geçişi, regret ≥ 0
+- [x] Önce baseline'larla (serbest akış, tarihsel ortalama) tam çalışır hale getir
 
 **Kontrol:** 1.000 sorgu × 3 yöntem 15 dakikanın altında bitiyor; tarihsel ortalamanın regret'i serbest akıştan düşük.
 

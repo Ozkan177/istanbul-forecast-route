@@ -1,0 +1,5 @@
+method,speed_method,queries,mean_regret_s,p90_regret_s,mean_regret_pct,zero_regret_share,same_route_share,mean_eta_err_s,mean_eta_err_pct,mean_oracle_min,mean_plan_ms
+freeflow,ratio,1000,38.5320,120.7549,2.4566,0.5040,0.4590,551.6493,36.7948,22.8820,39.3893
+histavg,ratio,1000,6.6091,21.1082,0.4187,0.7290,0.6800,72.1634,5.0399,22.8820,47.3058
+lgbm,ratio,1000,5.9002,16.0882,0.3856,0.7470,0.7020,56.3969,4.0503,22.8820,47.8536
+snaive,ratio,1000,11.6087,29.3541,0.7835,0.6920,0.6330,87.6800,6.2884,22.8820,48.0360
