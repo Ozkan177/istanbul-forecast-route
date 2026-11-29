@@ -44,15 +44,15 @@ Faz 2–3 ve Faz 3–4 paralel yürür. Faz 3'ün ilk iş günü sadece OSM ağ�
 
 **Hedef:** Seçilmiş bölge için temiz, saatlik, model girdisine hazır veri.
 
-- [ ] İBB CKAN API'den kaynak listesi alındı; Haziran 2021–Ocak 2025 arası aylık CSV'ler `data/raw/` altına indi (portal engellerse tarayıcıdan elle indirilecek)
-- [ ] CSV → parquet (tip dönüşümleri, Şubat 2024'teki çift alt çizgili dosya adı, saat dilimi kontrolü)
-- [ ] Keşif analizi (EDA): hücre sayısı, aylara göre doluluk, araç sayısı dağılımı, 08:00 ve 18:00 civarında hız düşüşü var mı (saat dilimi testi)
-- [ ] Bölge seçimi: doluluğu %95'in üstünde olan, birbirine bağlı 300–800 hücrelik çekirdek bölge (Avrupa yakası merkezi ile başla, config'te bbox)
-- [ ] Open-Meteo saatlik hava verisi indirildi (2021-06 → 2025-01)
-- [ ] Tatil takvimi: resmi + dini bayramlar + arife bayrağı; 2021–2025 bayram tarihleri elle kontrol edildi
-- [ ] Çıktı tensörleri: hız `[T, N]`, araç sayısı `[T, N]`, maske `[T, N]`, global özellikler `[T, F]`, komşuluk matrisi `[N, N]`, hücre tablosu
-- [ ] `torch` Dataset: τ = 00:00 için girdi 168 saat, hedef [τ+24, τ+48); eğitimde her saat τ olabilir
-- [ ] Testler: geohash komşuları, sızıntı (leakage) testi (girdide τ sonrası veri yok)
+- [x] İBB CKAN API'den kaynak listesi alındı; Haziran 2021–Ocak 2025 arası aylık CSV'ler `data/raw/` altına indi (44 dosya, 5,02 GB; portal engellemedi)
+- [x] CSV → parquet (tip dönüşümleri, Şubat 2024'teki çift alt çizgili dosya adı, saat dilimi kontrolü)
+- [x] Keşif analizi (EDA): hücre sayısı, aylara göre doluluk, araç sayısı dağılımı, 08:00 ve 18:00 civarında hız düşüşü var mı (saat dilimi testi: yerel saat, dip 18:00)
+- [x] Bölge seçimi: doluluğu %95'in üstünde olan, birbirine bağlı 300–800 hücrelik çekirdek bölge (Avrupa yakası merkezi ile başla, config'te bbox) → 516 hücre
+- [x] Open-Meteo saatlik hava verisi indirildi (2021-06 → 2025-01)
+- [x] Tatil takvimi: resmi + dini bayramlar + arife bayrağı; 2021–2025 bayram tarihleri elle kontrol edildi
+- [x] Çıktı tensörleri: hız `[T, N]`, araç sayısı `[T, N]`, maske `[T, N]`, global özellikler `[T, F]`, komşuluk matrisi `[N, N]`, hücre tablosu
+- [x] `torch` Dataset: τ = 00:00 için girdi 168 saat, hedef [τ+24, τ+48); eğitimde her saat τ olabilir
+- [x] Testler: geohash komşuları, sızıntı (leakage) testi (girdide τ sonrası veri yok)
 
 **Kontrol:** `docs/LOG.md`'ye hücre sayısı, doluluk oranı, eğitim/doğrulama/test örnek sayısı ve bir hız ısı haritası figürü yazıldı.
 

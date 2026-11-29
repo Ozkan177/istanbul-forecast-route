@@ -16,6 +16,7 @@ ibb:
   last_month: "2025-01"      # last published month
   min_vehicles: 5            # cell-hours below this are masked as noisy
   min_hour_coverage: 0.5     # hours where fewer cells report are treated as missing
+  max_speed_kmh: 150         # cell-hour mean speeds above this are treated as missing
 
 weather:
   api: https://archive-api.open-meteo.com/v1/archive
