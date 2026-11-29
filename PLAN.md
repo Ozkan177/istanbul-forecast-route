@@ -30,13 +30,13 @@ Faz 2–3 ve Faz 3–4 paralel yürür. Faz 3'ün ilk iş günü sadece OSM ağ�
 
 **Hedef:** Bilgisayar hazır, repo açık, GPU PyTorch'ta çalışıyor.
 
-- [ ] `kurulum/setup_windows.ps1` çalıştı: Git, Python 3.12, VS Code, GitHub CLI ve Claude Code eklentisi kurulu
-- [ ] NVIDIA sürücüsü kurulu, `nvidia-smi` RTX 5060'ı gösteriyor
-- [ ] `scripts/setup_venv.ps1` çalıştı: `.venv`, PyTorch CUDA 12.8+ sürümü ve `requirements.txt` kurulu
-- [ ] `python scripts/check_env.py` hepsi OK diyor (GPU yeteneği 12.0, matris çarpımı GPU'da çalışıyor)
-- [ ] `src/ftr/` alt paketleri (data, models, routing, viz) ve `pytest` ile çalışan bir smoke test
-- [ ] Git kullanıcı adı/e-posta ayarlı, GitHub'da private repo açıldı, Muhammed İkbal davet edildi
-- [ ] İlk commit (veri ve .venv hariç)
+- [x] `kurulum/setup_windows.ps1` çalıştı: Git, Python 3.12, VS Code, GitHub CLI ve Claude Code eklentisi kurulu (betiğin adımları elle yapıldı: Git 2.56.1, Python 3.12.10, gh 2.106.0, VS Code 1.148.0 + Python/Jupyter eklentileri)
+- [x] NVIDIA sürücüsü kurulu, `nvidia-smi` RTX 5060'ı gösteriyor (sürücü 621.40)
+- [x] `scripts/setup_venv.ps1` çalıştı: `.venv`, PyTorch CUDA 12.8+ sürümü ve `requirements.txt` kurulu (torch 2.11.0+cu128)
+- [x] `python scripts/check_env.py` hepsi OK diyor (GPU yeteneği 12.0, matris çarpımı GPU'da çalışıyor)
+- [x] `src/ftr/` alt paketleri (data, models, routing, viz) ve `pytest` ile çalışan bir smoke test
+- [ ] Git kullanıcı adı/e-posta ayarlı, GitHub'da private repo açıldı, Muhammed İkbal davet edildi (ad/e-posta ve repo tamam; daveti Özkan GitHub'dan yapacak)
+- [x] İlk commit (veri ve .venv hariç)
 
 **Kontrol:** `check_env.py` çıktısında hata yok; `git log` ilk commit'i gösteriyor.
 
