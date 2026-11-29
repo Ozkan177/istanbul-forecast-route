@@ -1,0 +1,63 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{cite}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{url}
+
+\begin{document}
+
+\title{\Large Forecast, Then Route: Day-Ahead Traffic Prediction for Route Planning in Istanbul}
+
+\author{\IEEEauthorblockN{Özkan Damdelen (20220808057) \quad Muhammed İkbal Ceyhan (20220808037)}
+\IEEEauthorblockA{Akdeniz University, Computer Engineering. DL Course Project Proposal\\ \textbf{Route 2 (real problem), extending Traffic4cast (route 3)}}}
+
+\maketitle
+
+\section{The Idea}
+A dispatcher planning tonight how a vehicle should cross Istanbul tomorrow needs tomorrow's traffic, not today's. We forecast the next day's 24 hourly mean speeds for every geohash cell of the city from public IBB data, map them onto the OpenStreetMap road network and plan time-dependent routes for any departure hour. A forecaster is judged by its error and by how much time its routes lose against routes planned with the traffic that really happened.
+
+\section{Why It Is Novel}
+Olug et al.~\cite{olug2024} use the same IBB data for one-hour-ahead binary congestion classification; Utku~\cite{utku2023} forecasts short-term speed with an LSTM. Neither plans routes. Traffic4cast~\cite{t4c2021}, which includes Istanbul, forecasts at most one hour ahead and has no routing step. Singer et al.~\cite{singer2026} route on predicted traffic and measure excess travel time, but with a low-rank statistical model in Seoul. Routing competitions such as EURO-NeurIPS 2022 use fixed travel times. Our difference: we forecast a full day ahead with calendar and weather features and rank forecasters by routing regret on the real Istanbul road network, which no study or competition we found does.
+
+\section{Data}
+\emph{IBB Hourly Traffic Density}: 61 monthly CSVs, Jan 2020--Jan 2025 (about 7\,GB, IBB Open Data License). Each row is one hour of one geohash-6 cell (about 0.6\,$\times$\,0.9\,km) with min, max and mean speed and the count of distinct vehicles; about 2{,}450 cells, 97\% cell-hour coverage (Oct 2024). We add hourly Open-Meteo weather (ERA5, CC BY 4.0), Turkish holidays and the OSM road network (OSMnx). No personal data and no labelling: the target is the next day's measured speed. Data ends in January 2025, so ``tomorrow'' is simulated: train 2021--Nov 2024 (skipping 2020 lockdowns), validate Dec 2024, test Jan 2025.
+
+\section{Method}
+At 00:00 of day $t$ the model predicts the 24 hourly speeds of day $t+1$ for every cell from the last 168 hours plus calendar and weather. \emph{Baselines:} (a)~free-flow speed from OSM limits; (b)~historical average per cell, weekday and hour; (c)~graph-free LightGBM. \emph{DL:} Graph WaveNet~\cite{wu2019} on the cell graph (geohash neighbours plus learned adjacency) vs.\ an LSTM without the graph. \emph{Routing:} each OSM edge takes the length-weighted speed of its cells; a time-dependent A* with the FIFO step-speed model~\cite{ichoua2003} returns the route.
+
+\section{Evaluation}
+Forecast: MAE, RMSE, MAPE, overall and at peak hours. Routing: 1{,}000 random origin--destination pairs and departure hours on test days, each route re-timed with that day's real speeds. Regret = real time of the model's route minus that of the oracle route (mean, p90). Ablations: no holidays, no weather, no graph, 1- vs.\ 7-day horizon.
+
+\section{Roadmap}
+\begin{center}
+\small
+\begin{tabular}{@{}p{1.85cm}p{6.25cm}@{}}
+\toprule
+Dates & Task (A: Ceyhan, B: Damdelen)\\
+\midrule
+13--19 Nov & Data cleaning, joins (A); cell--edge mapping (B)\\
+20--26 Nov & Baselines (A); time-dependent A* router (B)\\
+27 Nov--3 Dec & GNN/LSTM training (A); regret pipeline (B)\\
+4--10 Dec & Ablations, figures, demo map (A+B)\\
+Last lecture & Work-in-progress presentation (A+B)\\
+After final & 4-page paper and code release (A+B)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Risks and Fallback}
+A cell's mean speed mixes highways and side streets, so edge times are approximate; we check them against IBB message-sign travel times. A 2026 preprint found no gain from the graph one hour ahead, so it may not help; our main question is the day-ahead horizon either way. If 2{,}450 nodes exceed 8\,GB, we use a 300--800-cell core with mixed precision or Colab. ERA5 implies perfect weather forecasts, a stated limitation. If the router is late, we evaluate on 20 fixed corridors.
+
+\begin{thebibliography}{9}
+\scriptsize
+\bibitem{olug2024} E. Olug, K. Kaya, R. Tugay, and \c{S}. G\"und\"uz \"O\u{g}\"ud\"uc\"u, ``IBB traffic graph data: Benchmarking and road traffic prediction model,'' in \emph{Proc. IEEE CAMAD}, 2024, arXiv:2408.01016.
+\bibitem{utku2023} A. Utku, ``Derin \"o\u{g}renme tabanl{\i} trafik yo\u{g}unlu\u{g}u tahmini: \.{I}stanbul i\c{c}in bir vaka \c{c}al{\i}\c{s}mas{\i},'' \emph{D\"uzce \"Univ. Bilim ve Teknoloji Derg.}, vol.~11, no.~3, pp.~1584--1598, 2023.
+\bibitem{t4c2021} C. Eichenberger \emph{et al.}, ``Traffic4cast at NeurIPS 2021: Temporal and spatial few-shot transfer learning in gridded geo-spatial processes,'' in \emph{Proc. NeurIPS 2021 Comp. Demo. Track}, PMLR vol.~176, pp.~97--112, 2022.
+\bibitem{singer2026} O. Singer, I. Bistritz, G. Park, W. Byeon, Y. Sung, and A. Leshem, ``Low-rank cyclostationarity predictive routing is almost as good as real-time data-based routing,'' arXiv:2603.09579, 2026.
+\bibitem{wu2019} Z. Wu, S. Pan, G. Long, J. Jiang, and C. Zhang, ``Graph WaveNet for deep spatial-temporal graph modeling,'' in \emph{Proc. IJCAI}, 2019.
+\bibitem{ichoua2003} S. Ichoua, M. Gendreau, and J.-Y. Potvin, ``Vehicle dispatching with time-dependent travel times,'' \emph{Eur. J. Oper. Res.}, vol.~144, no.~2, pp.~379--396, 2003.
+\end{thebibliography}
+
+\end{document}

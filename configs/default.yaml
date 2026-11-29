@@ -1,0 +1,66 @@
+# Forecast, Then Route - default configuration
+# All dates are Europe/Istanbul local time.
+
+seed: 42
+
+paths:
+  raw: data/raw
+  interim: data/interim
+  processed: data/processed
+  outputs: outputs
+
+ibb:
+  package_id: hourly-traffic-density-data-set
+  api: https://data.ibb.gov.tr/api/3/action/package_show
+  first_month: "2021-06"     # spring-2021 full lockdown excluded
+  last_month: "2025-01"      # last published month
+  min_vehicles: 5            # cell-hours below this are masked as noisy
+  min_hour_coverage: 0.5     # hours where fewer cells report are treated as missing
+
+weather:
+  api: https://archive-api.open-meteo.com/v1/archive
+  points:                    # European and Asian side
+    - {name: europe, lat: 41.04, lon: 28.98}
+    - {name: asia, lat: 40.99, lon: 29.10}
+  hourly: [temperature_2m, precipitation, rain, snowfall, wind_speed_10m]
+
+region:
+  # Start with the European-side core; adjust so that 300-800 cells remain
+  bbox: {lat_min: 40.97, lat_max: 41.12, lon_min: 28.80, lon_max: 29.05}
+  min_cell_coverage: 0.95
+  target_cells: [300, 800]
+  osm_buffer_m: 1000
+
+split:
+  train: ["2021-06-01", "2024-11-30"]
+  val: ["2024-12-01", "2024-12-31"]
+  test: ["2025-01-01", "2025-01-31"]
+
+task:
+  input_hours: 168
+  gap_hours: 24              # issue at 00:00 of day t, predict day t+1
+  output_hours: 24
+  train_issue_every_hours: 1 # augmentation; val/test use 00:00 only
+
+train:
+  batch_size: 16
+  lr: 0.001
+  weight_decay: 0.0001
+  max_epochs: 60
+  patience: 8
+  amp: true
+  num_workers: 0             # Windows: start with 0
+
+models:
+  lstm: {hidden: 64, layers: 2, dropout: 0.1}
+  gwnet: {channels: 32, blocks: 4, layers_per_block: 2, adaptive_adj: true, dropout: 0.3}
+  lgbm: {num_leaves: 63, n_estimators: 1000, learning_rate: 0.05}
+
+routing:
+  network_type: drive
+  sample_step_m: 25
+  ratio_clip: [0.1, 1.2]
+  speed_method: ratio        # ratio | raw
+  n_od_pairs: 1000
+  min_od_km: 3.0
+  departure_hours: [6, 22]

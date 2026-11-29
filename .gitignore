@@ -1,0 +1,31 @@
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+*.egg-info/
+data/**
+!data/**/
+!data/**/.gitkeep
+outputs/**
+!outputs/.gitkeep
+!outputs/metrics/
+!outputs/metrics/*.csv
+*.pt
+*.ckpt
+*.parquet
+*.zip
+cache/
+.vscode/
+.DS_Store
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.bbl
+paper/*.blg
+
+# course hand-out stays local (not ours to publish)
+docs/DL_Project_Hand-Out.pdf
+
+# setup kit readme (refers to the kit, not to this repo)
+BENIOKU.md
