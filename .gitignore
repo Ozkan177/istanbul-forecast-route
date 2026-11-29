@@ -29,3 +29,7 @@ docs/DL_Project_Hand-Out.pdf
 
 # setup kit readme (refers to the kit, not to this repo)
 BENIOKU.md
+
+# timing and trial runs (kept locally, not results)
+outputs/metrics/*timing*.csv
+outputs/metrics/*trial*.csv

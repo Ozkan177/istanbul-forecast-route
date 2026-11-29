@@ -79,10 +79,13 @@ class HistoricalAverage:
         self.profile = np.where(np.isnan(prof), cell_mean[None, None, :], prof)
         return self
 
-    def lookup(self, t: Tensors, hours_idx: np.ndarray) -> np.ndarray:
-        """Profile values for arbitrary hour indices of shape [...] -> [..., N]."""
+    def lookup(self, t: Tensors, hours_idx: np.ndarray, holiday_sunday: bool = True) -> np.ndarray:
+        """Profile values for arbitrary hour indices of shape [...] -> [..., N].
+
+        ``holiday_sunday=False`` ignores the holiday calendar (used by the no-holiday ablation).
+        """
         dow, hour, hol = calendar_keys(t)
-        d = np.where(hol[hours_idx], 6, dow[hours_idx])
+        d = np.where(hol[hours_idx], 6, dow[hours_idx]) if holiday_sunday else dow[hours_idx]
         return self.profile[d, hour[hours_idx]]
 
     def predict(self, t: Tensors, idx: np.ndarray) -> np.ndarray:

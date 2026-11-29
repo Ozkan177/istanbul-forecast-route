@@ -97,7 +97,8 @@ def load_forecasts(cfg: dict, method: str, split: str = "test") -> dict[pd.Times
     """{target day: [24, N] predicted cell speeds} from ``outputs/preds/<method>_<split>.npz``."""
     z = np.load(Path(cfg["paths"]["outputs"]) / "preds" / f"{method}_{split}.npz")
     taus = pd.DatetimeIndex(z["tau"])
-    gap = pd.Timedelta(hours=cfg["task"]["gap_hours"])
+    gap_h = int(z["gap"]) if "gap" in z.files else cfg["task"]["gap_hours"]  # horizon ablations differ
+    gap = pd.Timedelta(hours=gap_h)
     return {tau + gap: z["pred"][k] for k, tau in enumerate(taus)}
 
 

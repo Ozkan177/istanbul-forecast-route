@@ -192,37 +192,12 @@ def step_eda(cfg: dict) -> dict:
     pm = prof[(prof.hour >= 13) & (prof.hour <= 22)].sort_values("speed").iloc[0]
     prof.to_csv(P["metrics"] / "eda_weekday_hour_profile.csv", index=False)
 
-    # weekday x hour heatmap of mean speed
+    # weekday x hour heatmap of mean speed (polars weekday: 1 = Mon)
     heat = (lf.group_by(pl.col("time").dt.weekday().alias("dow"), pl.col("time").dt.hour().alias("hour"))
               .agg(pl.col("speed").mean()).collect().to_pandas()
               .pivot(index="dow", columns="hour", values="speed").sort_index())
-
-    fig, axes = plt.subplots(1, 2, figsize=(11, 3.4))
-    ax = axes[0]
-    ax.plot(prof.hour, prof.speed, marker="o", ms=3, color="#2b6cb0")
-    ax.axvline(8, color="grey", ls=":", lw=1)
-    ax.axvline(18, color="grey", ls=":", lw=1)
-    ax.set(xlabel="Hour of day (Europe/Istanbul)", ylabel="Mean speed (km/h)",
-           title="Weekday mean speed, all cells", xticks=range(0, 24, 3))
-    ax2 = ax.twinx()
-    ax2.plot(prof.hour, prof.vehicles, color="#c05621", lw=1, alpha=0.7)
-    ax2.set_ylabel("Mean vehicles per cell-hour", color="#c05621")
-    ax = axes[1]
-    im = ax.imshow(heat.to_numpy(), aspect="auto", cmap="RdYlGn")
-    ax.set(yticks=range(7), yticklabels=["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
-           xticks=range(0, 24, 3), xlabel="Hour of day", title="Mean speed by weekday and hour")
-    fig.colorbar(im, ax=ax, label="km/h")
-    fig.tight_layout()
-    _savefig(fig, P["figures"] / "eda_speed_profile")
-    plt.close(fig)
-
-    fig, ax = plt.subplots(figsize=(10, 3))
-    ax.plot(monthly["month"], monthly["cell_hour_coverage"] * 100, marker="o", ms=3)
-    ax.set(ylabel="Cell-hour coverage (%)", title=f"Monthly coverage over all {all_cells} cells")
-    ax.tick_params(axis="x", rotation=90, labelsize=7)
-    fig.tight_layout()
-    _savefig(fig, P["figures"] / "eda_monthly_coverage")
-    plt.close(fig)
+    heat.to_csv(P["metrics"] / "eda_weekday_hour_heat.csv")
+    draw_eda(P, all_cells)
 
     summary = {
         "cells_regular": int(all_cells),
@@ -243,6 +218,64 @@ def step_eda(cfg: dict) -> dict:
     print(monthly[["month", "cells", "hours", "cell_hour_coverage", "outage_hours",
                    "share_low_vehicles"]].to_string(index=False))
     return summary
+
+
+def draw_eda(P: dict, n_cells: int | None = None) -> None:
+    """EDA figures from the saved EDA tables (no twin axes: speed and vehicles get own panels)."""
+    from ftr.viz import style
+    import matplotlib.pyplot as plt
+
+    style.apply()
+    prof = pd.read_csv(P["metrics"] / "eda_weekday_hour_profile.csv")
+    heat = pd.read_csv(P["metrics"] / "eda_weekday_hour_heat.csv", index_col=0)
+    monthly = pd.read_csv(P["metrics"] / "eda_monthly.csv")
+    blue = style.METHOD_COLOURS["histavg"]
+
+    fig, axes = plt.subplots(1, 3, figsize=(12, 3.2), gridspec_kw={"width_ratios": [1, 1, 1.25]})
+    for ax, col, ylab, title in [(axes[0], "speed", "Mean speed (km/h)", "Weekday mean speed"),
+                                 (axes[1], "vehicles", "Vehicles per cell-hour", "Weekday mean vehicle count")]:
+        ax.plot(prof.hour, prof[col], color=blue)
+        ax.set(xlabel="Hour of day (Europe/Istanbul)", ylabel=ylab, title=title, xticks=range(0, 24, 3))
+    lo = prof.loc[prof.speed.idxmin()]
+    axes[0].plot([lo.hour], [lo.speed], "o", ms=6, color=blue, mec="white", mew=2)
+    axes[0].annotate(f"{lo.speed:.1f} km/h at {int(lo.hour):02d}:00", (lo.hour, lo.speed),
+                     xytext=(-10, 0), textcoords="offset points", ha="right", va="center", color=style.INK, fontsize=8)
+    ax = axes[2]
+    im = ax.imshow(heat.to_numpy(), aspect="auto", cmap=style.SEQ)
+    ax.set(yticks=range(7), yticklabels=["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+           xticks=range(0, 24, 3), xlabel="Hour of day", title="Mean speed by weekday and hour")
+    ax.grid(False)
+    fig.colorbar(im, ax=ax, label="km/h")
+    fig.tight_layout()
+    _savefig(fig, P["figures"] / "eda_speed_profile")
+    plt.close(fig)
+
+    fig, ax = plt.subplots(figsize=(10, 2.8))
+    ax.plot(range(len(monthly)), monthly["cell_hour_coverage"] * 100, color=blue, marker="o", ms=4,
+            mec="white", mew=1.5)
+    ticks = [i for i, m in enumerate(monthly["month"]) if m.endswith(("-01", "-07"))]
+    ax.set_xticks(ticks, [monthly["month"][i] for i in ticks])
+    worst = monthly["cell_hour_coverage"].idxmin()
+    ax.annotate(f"{monthly['month'][worst]}: {monthly['cell_hour_coverage'][worst]:.0%}",
+                (worst, monthly["cell_hour_coverage"][worst] * 100), xytext=(6, 0),
+                textcoords="offset points", va="center", fontsize=8, color=style.INK)
+    title = "Monthly cell-hour coverage" + (f" over {n_cells:,} regular cells" if n_cells else "")
+    ax.set(ylabel="Coverage (%)", title=title, ylim=(0, 100))
+    fig.tight_layout()
+    _savefig(fig, P["figures"] / "eda_monthly_coverage")
+    plt.close(fig)
+
+
+def step_figures(cfg: dict) -> None:
+    """Redraw all data figures from saved tables (EDA, cell map, week heatmap)."""
+    P = _paths(cfg)
+    summ = json.loads((P["metrics"] / "eda_summary.json").read_text("utf-8"))
+    draw_eda(P, summ.get("cells_regular"))
+    stats = pd.read_csv(P["metrics"] / "eda_cell_coverage.csv")
+    _plot_cells(cfg, stats, P)
+    from ftr.data.dataset import load_tensors
+    t = load_tensors(P["processed"])
+    _plot_speed_heatmap(t.times, t.speed, t.cells, P)
 
 
 # ---------------------------------------------------------------- step 3: region selection
@@ -298,26 +331,33 @@ def _plot_cells(cfg: dict, stats: pd.DataFrame, P: dict) -> None:
     import matplotlib.pyplot as plt
     from matplotlib.patches import Rectangle
 
+    from ftr.viz import style
+
+    style.apply()
     bb = cfg["region"]["bbox"]
-    fig, ax = plt.subplots(figsize=(7, 5.5))
-    sel = stats[stats.selected]
+    regular = stats[(stats.coverage >= 0.5) | stats.selected]  # drop one-off glitch geohashes
+    sel = regular[regular.selected]
     norm = plt.Normalize(sel.mean_speed.quantile(0.02), sel.mean_speed.quantile(0.98))
-    cmap = plt.get_cmap("RdYlGn")
-    for _, r in stats.iterrows():
-        a, b, c, d = gh.decode_bbox(r.geohash)
-        if r.selected:
-            ax.add_patch(Rectangle((c, a), d - c, b - a, fc=cmap(norm(r.mean_speed)), ec="white", lw=0.2))
-        else:
-            ax.add_patch(Rectangle((c, a), d - c, b - a, fc="#dddddd", ec="white", lw=0.2))
-    ax.add_patch(Rectangle((bb["lon_min"], bb["lat_min"]), bb["lon_max"] - bb["lon_min"],
-                           bb["lat_max"] - bb["lat_min"], fill=False, ec="black", ls="--", lw=1))
-    ax.set(xlim=(stats.lon_c.min() - 0.02, stats.lon_c.max() + 0.02),
-           ylim=(stats.lat_c.min() - 0.02, stats.lat_c.max() + 0.02),
-           xlabel="Longitude", ylabel="Latitude",
-           title=f"Selected core region: {int(stats.selected.sum())} geohash-6 cells")
-    ax.set_aspect(1 / np.cos(np.deg2rad(41.0)))
+    cmap = style.SEQ
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.6), gridspec_kw={"width_ratios": [1.35, 1]})
+    for k, ax in enumerate(axes):
+        for _, r in regular.iterrows():
+            a, b, c, d = gh.decode_bbox(r.geohash)
+            fc = cmap(norm(r.mean_speed)) if r.selected else "#e7e7e7"
+            ax.add_patch(Rectangle((c, a), d - c, b - a, fc=fc, ec="white", lw=0.3 if k else 0.1))
+        ax.add_patch(Rectangle((bb["lon_min"], bb["lat_min"]), bb["lon_max"] - bb["lon_min"],
+                               bb["lat_max"] - bb["lat_min"], fill=False, ec=style.INK_2, lw=1))
+        ax.set_aspect(1 / np.cos(np.deg2rad(41.0)))
+        ax.grid(False)
+        ax.set(xlabel="Longitude", ylabel="Latitude" if k == 0 else None)
+    axes[0].set(xlim=(regular.lon_c.min() - 0.02, regular.lon_c.max() + 0.02),
+                ylim=(regular.lat_c.min() - 0.02, regular.lat_c.max() + 0.02),
+                title=f"{len(regular):,} regularly reporting cells (grey), study region boxed")
+    axes[1].set(xlim=(bb["lon_min"] - 0.005, bb["lon_max"] + 0.005),
+                ylim=(bb["lat_min"] - 0.005, bb["lat_max"] + 0.005),
+                title=f"Selected core region: {len(sel)} geohash-6 cells")
     sm = plt.cm.ScalarMappable(norm=norm, cmap=cmap)
-    fig.colorbar(sm, ax=ax, label="Mean speed (km/h)", shrink=0.8)
+    fig.colorbar(sm, ax=axes[1], label="Mean speed (km/h)", shrink=0.85)
     fig.tight_layout()
     _savefig(fig, P["figures"] / "cells_map")
     plt.close(fig)
@@ -411,16 +451,18 @@ def step_tensors(cfg: dict) -> dict:
 
 
 def _plot_speed_heatmap(hours: pd.DatetimeIndex, speed: np.ndarray, cells: pd.DataFrame, P: dict) -> None:
-    import matplotlib
-    matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
+    from ftr.viz import style
+
+    style.apply()
     sel = (hours >= "2025-01-06") & (hours < "2025-01-13")  # one test week, Mon-Sun
     if sel.sum() == 0:
         sel = slice(-168, None)
     order = np.argsort(cells["lon"].to_numpy())
     fig, ax = plt.subplots(figsize=(10, 4))
-    im = ax.imshow(speed[sel][:, order].T, aspect="auto", cmap="RdYlGn", vmin=10, vmax=90,
+    ax.grid(False)
+    im = ax.imshow(speed[sel][:, order].T, aspect="auto", cmap=style.SEQ, vmin=10, vmax=90,
                    interpolation="nearest")
     hs = hours[sel]
     ticks = np.arange(0, len(hs), 24)
@@ -436,14 +478,15 @@ def _plot_speed_heatmap(hours: pd.DatetimeIndex, speed: np.ndarray, cells: pd.Da
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("step", choices=["parquet", "eda", "select", "tensors", "all"])
+    ap.add_argument("step", choices=["parquet", "eda", "select", "tensors", "figures", "all"])
     ap.add_argument("--config", default="configs/default.yaml")
     args = ap.parse_args(argv)
     cfg = load_config(args.config)
     steps = ["parquet", "eda", "select", "tensors"] if args.step == "all" else [args.step]
     for s in steps:
         print(f"== {s}")
-        {"parquet": step_parquet, "eda": step_eda, "select": step_select, "tensors": step_tensors}[s](cfg)
+        {"parquet": step_parquet, "eda": step_eda, "select": step_select, "tensors": step_tensors,
+         "figures": step_figures}[s](cfg)
     return 0
 
 

@@ -26,4 +26,30 @@ py -3.12 -m venv .venv
 ```
 
 ## Reproduce
-`scripts\run_all.ps1` (added in phase 5) rebuilds the data, trains the models, evaluates and draws the figures.
+`scripts\run_all.ps1` rebuilds everything (add `-SkipDownload`, `-SkipTraining` or `-SkipAblations`
+to reuse earlier outputs). The individual steps:
+
+```powershell
+.venv\Scripts\python -m ftr.data.download_ibb          # 44 monthly CSVs (2021-06..2025-01), ~5 GB -> data/raw
+.venv\Scripts\python -m ftr.data.download_weather      # Open-Meteo ERA5, 2 points
+.venv\Scripts\python -m ftr.data.build all             # parquet, EDA, 516-cell region, tensors
+.venv\Scripts\python -m ftr.forecast_eval              # free-flow, historical average, seasonal naive, LightGBM
+.venv\Scripts\python -m ftr.train --model lstm         # graph-free LSTM
+.venv\Scripts\python -m ftr.train --model gwnet        # Graph WaveNet (hours on an 8 GB GPU)
+.venv\Scripts\python -m ftr.forecast_eval --combine lstm gwnet
+.venv\Scripts\python -m ftr.routing.graph              # OSM drive network (Overpass), cached
+.venv\Scripts\python -m ftr.routing.regret --methods freeflow snaive histavg lgbm lstm gwnet
+.venv\Scripts\python -m ftr.ablations --model gwnet
+.venv\Scripts\python -m ftr.viz.figures
+.venv\Scripts\python -m ftr.viz.demo                   # outputs/figures/demo.html
+```
+
+Tables are written to `outputs/metrics/` (tracked in git), figures to `outputs/figures/`,
+predictions to `outputs/preds/`. If the IBB portal refuses scripted downloads, the downloader
+prints the file list to fetch in a browser into `data/raw/`.
+
+## Layout
+`src/ftr/data` (download, cleaning, cells, dataset), `src/ftr/models` (baselines, LightGBM,
+LSTM, Graph WaveNet), `src/ftr/train.py`, `src/ftr/forecast_eval.py`, `src/ftr/routing`
+(OSM graph, edge-to-cell shares, edge speeds, time-dependent A*, regret), `src/ftr/viz`
+(figures, route maps, demo), `tests/` (pytest). Results log: `docs/LOG.md`.

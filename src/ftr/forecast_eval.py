@@ -73,16 +73,34 @@ def save_preds(out: Path, model: str, split: str, pred: np.ndarray, t: Tensors, 
                         tau=t.times[idx].to_numpy().astype("datetime64[s]"))
 
 
+def combine(metrics_dir: Path, dl_models: list[str]) -> pd.DataFrame:
+    """forecast_all.csv = baseline rows + the chosen deep-model rows of forecast_dl.csv."""
+    base = pd.read_csv(metrics_dir / "forecast_baselines.csv")
+    dl = pd.read_csv(metrics_dir / "forecast_dl.csv")
+    dl = dl[dl["model"].isin(dl_models)][base.columns]
+    allm = pd.concat([base, dl], ignore_index=True)
+    allm.to_csv(metrics_dir / "forecast_all.csv", index=False, float_format="%.4f")
+    return allm
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--config", default="configs/default.yaml")
     ap.add_argument("--models", nargs="+", default=["freeflow", "histavg", "snaive", "lgbm"])
+    ap.add_argument("--combine", nargs="*", default=None, metavar="DL_MODEL",
+                    help="only write forecast_all.csv from existing tables (e.g. --combine lstm gwnet)")
     ap.add_argument("--lgbm-subsample", type=float, default=0.5, help="share of training rows")
     ap.add_argument("--lgbm-rounds", type=int, default=None, help="cap boosting rounds (timing runs)")
     ap.add_argument("--out", default="forecast_baselines")
     args = ap.parse_args(argv)
 
     cfg = load_config(args.config)
+    if args.combine is not None:
+        allm = combine(cfg["paths"]["outputs"] / "metrics", args.combine)
+        view = allm[allm["slice"].isin(["all", "peak", "holiday"])].pivot_table(
+            index=["split", "model"], columns="slice", values="mae").round(3)
+        print(view.to_string())
+        return 0
     set_seed(cfg["seed"])
     t = load_tensors(cfg["paths"]["processed"])
     splits = split_indices(t, cfg)
