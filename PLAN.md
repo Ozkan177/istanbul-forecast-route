@@ -111,8 +111,8 @@ Faz 2–3 ve Faz 3–4 paralel yürür. Faz 3'ün ilk iş günü sadece OSM ağ�
 
 ## Faz 6: Sunum (18–21 Aralık)
 
-- [ ] 6–8 slayt: problem, veri, yöntem (şema), baseline'lara karşı sonuçlar, regret, demo, kalan işler
-- [ ] Canlı demo yedeği olarak ekran kaydı
+- [ ] 6–8 slayt: problem, veri, yöntem (şema), baseline'lara karşı sonuçlar, regret, demo, kalan işler (7 slaytlık anlatım planı, figürleri ve yöntem şeması hazır: `docs/sunum_plani.md`; slaytların kendisi yapılacak)
+- [ ] Canlı demo yedeği olarak ekran kaydı (adımlar `docs/sunum_plani.md`'de; kaydı sunum bilgisayarında alınacak)
 
 ## Faz 7: Makale ve kod (final sonrası)
 

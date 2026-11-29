@@ -82,8 +82,53 @@ def main(argv: list[str] | None = None) -> int:
     out = cfg["paths"]["outputs"] / "figures" / args.out
     out.parent.mkdir(parents=True, exist_ok=True)
     fmap.save(str(out))
-    print(f"query {qid} on {q.day:%Y-%m-%d}, depart {dep:%H:%M}, {q.km:.1f} km -> {out}")
+    static_map(net, routes, q, dep, out.with_suffix(""))
+    print(f"query {qid} on {q.day:%Y-%m-%d}, depart {dep:%H:%M}, {q.km:.1f} km -> {out} (+ .png/.pdf)")
     return 0
+
+
+def static_map(net, routes: dict, q, dep, path_noext) -> None:
+    """PNG/PDF version for slides and the paper: grey road network, one line per route."""
+    import matplotlib.pyplot as plt
+    from matplotlib.collections import LineCollection
+
+    from ftr.viz import style
+
+    style.apply()
+    pts = np.concatenate([np.concatenate([net.geoms[e] for e in p]) for p, _, _ in routes.values() if p])
+    lon0, lat0 = pts.min(axis=0)
+    lon1, lat1 = pts.max(axis=0)
+    pad_lon, pad_lat = (lon1 - lon0) * 0.12 + 0.004, (lat1 - lat0) * 0.12 + 0.004
+    box = (lon0 - pad_lon, lon1 + pad_lon, lat0 - pad_lat, lat1 + pad_lat)
+    inside = ((net.lon[net.src] >= box[0]) & (net.lon[net.src] <= box[1])
+              & (net.lat[net.src] >= box[2]) & (net.lat[net.src] <= box[3]))
+    fig, ax = plt.subplots(figsize=(6.4, 5.2))
+    ax.add_collection(LineCollection([net.geoms[e] for e in np.flatnonzero(inside)], colors="#d9d9d9",
+                                     linewidths=0.4, zorder=1))
+    oracle_real = routes["oracle"][2]
+    for name, (path, planned, real_s) in routes.items():
+        if not path:
+            continue
+        line = np.concatenate([net.geoms[e] for e in path])
+        lw, alpha = (7, 0.35) if name == "oracle" else (2.2, 1.0)
+        extra = "" if name == "oracle" else f", +{(real_s - oracle_real) / 60:.1f} min"
+        if name != "oracle" and path == routes["oracle"][0]:
+            extra += " (same route as oracle)"  # identical lines hide each other on the map
+        ax.plot(line[:, 0], line[:, 1], color=style.colour(name), lw=lw, alpha=alpha, zorder=3,
+                solid_capstyle="round",
+                label=f"{style.label(name)}: planned {planned / 60:.1f}, real {real_s / 60:.1f} min{extra}")
+    for node, mk in ((q.src, "Start"), (q.dst, "Destination")):
+        ax.plot(net.lon[node], net.lat[node], "o", ms=9, color=style.INK, mec="white", mew=2, zorder=5)
+        ax.annotate(mk, (net.lon[node], net.lat[node]), xytext=(8, 6), textcoords="offset points",
+                    fontsize=8, color=style.INK, zorder=6)
+    ax.set(xlim=box[:2], ylim=box[2:], xticks=[], yticks=[],
+           title=f"{dep:%a %d %b %Y, %H:%M} departure, {q.km:.1f} km straight line")
+    ax.set_aspect(1 / np.cos(np.radians((box[2] + box[3]) / 2)))
+    ax.grid(False)
+    for s in ax.spines.values():
+        s.set_visible(False)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.02), ncols=1, fontsize=8)
+    style.save(fig, path_noext)
 
 
 if __name__ == "__main__":
