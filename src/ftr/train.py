@@ -211,7 +211,7 @@ def main(argv: list[str] | None = None) -> int:
         total = torch.cuda.get_device_properties(0).total_memory / 1024 ** 3
         print(f"MEMTEST {tag}: batch {bs}, N {t.speed.shape[1]}, peak {peak:.2f} GB of {total:.1f} GB, "
               f"{(time.perf_counter() - t0) / 3:.2f}s/step (incl. warm-up)")
-        return 0
+        _exit_now(0)
     if args.time_steps:
         step()
         torch.cuda.synchronize()
@@ -226,7 +226,7 @@ def main(argv: list[str] | None = None) -> int:
         ep = per * steps + v
         print(f"TIMING {tag}: {per * 1000:.0f} ms/step, val pass {v:.1f}s, epoch of {steps} steps ~{ep / 60:.1f} min, "
               f"{max_epochs} epochs max ~{ep * max_epochs / 60:.0f} min")
-        return 0
+        _exit_now(0)
 
     best, best_state, bad, log = float("inf"), None, 0, []
     t_start = time.perf_counter()
@@ -284,16 +284,24 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def _exit_now(code: int) -> None:
-    """Exit without interpreter teardown.
+    """Exit without interpreter or DLL teardown.
 
-    On Windows, freeing cuDNN RNN state at the end of a run can crash the process with
-    0xC0000409 after every file is written, which scripts would read as a failure. All
-    outputs are closed by now, so skip the teardown and report the real exit code.
+    On Windows, cuDNN's RNN state crashes the process with 0xC0000409 during DLL unload,
+    after every file is written, which scripts would read as a failure. ``os._exit`` still
+    runs DLL detach (ExitProcess), so on Windows the process is ended with TerminateProcess.
+    All outputs are closed by now.
     """
     import os
 
     sys.stdout.flush()
     sys.stderr.flush()
+    if sys.platform == "win32":
+        import ctypes
+
+        k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        k32.GetCurrentProcess.restype = ctypes.c_void_p  # pseudo-handle; needs 64-bit types
+        k32.TerminateProcess.argtypes = [ctypes.c_void_p, ctypes.c_uint]
+        k32.TerminateProcess(k32.GetCurrentProcess(), code)
     os._exit(code)
 
 
