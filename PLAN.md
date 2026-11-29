@@ -60,12 +60,12 @@ Faz 2–3 ve Faz 3–4 paralel yürür. Faz 3'ün ilk iş günü sadece OSM ağ�
 
 **Hedef:** DL modellerinin geçmesi gereken çıta belli.
 
-- [ ] Serbest akış (gece 02–05 arası hızların 85. yüzdeliği)
-- [ ] Tarihsel ortalama (hücre × haftanın günü × saat; tatil günleri pazar profili)
-- [ ] Mevsimsel naive (bir hafta önceki aynı saat)
-- [ ] Grafsız LightGBM (gecikmeler, takvim, hava, hücre istatistikleri)
-- [ ] `forecast_eval.py`: MAE, RMSE, MAPE; genel, tepe saatler (07–10, 17–20) ve tatil günleri ayrı
-- [ ] Sonuç tablosu `outputs/metrics/forecast_baselines.csv`
+- [x] Serbest akış (gece 02–05 arası hızların 85. yüzdeliği)
+- [x] Tarihsel ortalama (hücre × haftanın günü × saat; tatil günleri pazar profili)
+- [x] Mevsimsel naive (bir hafta önceki aynı saat)
+- [x] Grafsız LightGBM (gecikmeler, takvim, hava, hücre istatistikleri)
+- [x] `forecast_eval.py`: MAE, RMSE, MAPE; genel, tepe saatler (07–10, 17–20) ve tatil günleri ayrı
+- [x] Sonuç tablosu `outputs/metrics/forecast_baselines.csv`
 
 **Kontrol:** Tarihsel ortalama serbest akıştan iyi çıkmalı. Çıkmazsa veri hattında hata vardır, Faz 4'e geçilmez.
 
