@@ -33,10 +33,10 @@ TRAIN_ABLATIONS = {
 }
 
 
-def run_train(model: str, name: str, extra: list[str]) -> None:
+def run_train(model: str, name: str, extra: list[str], train_args: list[str]) -> None:
     import subprocess
 
-    cmd = [sys.executable, "-m", "ftr.train", "--model", model, "--tag", f"{model}_{name}", *extra]
+    cmd = [sys.executable, "-m", "ftr.train", "--model", model, "--tag", f"{model}_{name}", *extra, *train_args]
     print(">>", " ".join(cmd[1:]), flush=True)
     subprocess.run(cmd, check=True)
 
@@ -56,6 +56,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--model", default="gwnet", choices=["lstm", "gwnet"])
     ap.add_argument("--only", nargs="*", default=None, help="subset of ablation names")
     ap.add_argument("--skip-training", action="store_true", help="reuse existing ablation predictions")
+    ap.add_argument("--retrain", action="store_true", help="train even if predictions already exist")
+    ap.add_argument("--train-args", default="", help='extra ftr.train arguments, e.g. "--lr 0.002 --hidden 128"')
     args = ap.parse_args(argv)
     cfg = load_config(args.config)
     out = Path(cfg["paths"]["outputs"])
@@ -65,8 +67,14 @@ def main(argv: list[str] | None = None) -> int:
     train_names = [n for n in names if n in TRAIN_ABLATIONS]
 
     if not args.skip_training:
+        import shlex
+
         for n in train_names:
-            run_train(args.model, n, TRAIN_ABLATIONS[n])
+            done = (out / "preds" / f"{args.model}_{n}_test.npz").exists()
+            if done and not args.retrain:
+                print(f"{args.model}_{n}: predictions exist, not retrained (use --retrain)")
+                continue
+            run_train(args.model, n, TRAIN_ABLATIONS[n], shlex.split(args.train_args))
 
     tags = [f"{args.model}_{n}" for n in train_names]
     run_regret(["histavg", args.model, *tags], out=f"regret_ablation_{args.model}")

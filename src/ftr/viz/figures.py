@@ -92,21 +92,36 @@ def regret_cdf(out: Path, methods: list[str], name: str = "regret") -> None:
 
 
 def forecast_vs_regret(out: Path, methods: list[str]) -> None:
+    """Dot plot, one row per method and one panel per metric (each with its own log axis)."""
     import matplotlib.pyplot as plt
+    from matplotlib.ticker import FixedLocator, NullFormatter, NullLocator
 
     fc = pd.read_csv(out / "metrics" / "forecast_all.csv")
     fc = fc[(fc.split == "test") & (fc.slice == "all")].set_index("model")["mae"]
-    rg = pd.read_csv(out / "metrics" / "regret.csv").set_index("method")["mean_regret_s"]
-    fig, ax = plt.subplots(figsize=(5.2, 3.4))
-    for m in methods:
-        if m in fc.index and m in rg.index:
-            ax.plot(fc[m], rg[m], "o", ms=8, color=style.colour(m), mec="white", mew=2, label=style.label(m))
-            ax.annotate(style.label(m), (fc[m], rg[m]), xytext=(7, 0), textcoords="offset points",
-                        va="center", fontsize=8, color=style.INK)
-    ax.set(xlabel="Test forecast MAE (km/h)", ylabel="Mean routing regret (s)",
-           title="Forecast error vs routing regret", xscale="log")
-    ax.set_ylim(bottom=0)
-    ax.legend(loc="upper left")
+    rg = pd.read_csv(out / "metrics" / "regret.csv").set_index("method")
+    ms = [m for m in methods if m in fc.index and m in rg.index]
+    ms = sorted(ms, key=lambda m: -fc[m])  # worst at the top
+    panels = [("Test forecast MAE (km/h)", fc, [2.5, 3, 4, 6, 10, 15]),
+              ("Mean ETA error (s)", rg["mean_eta_err_s"], [50, 100, 200, 500]),
+              ("Mean routing regret (s)", rg["mean_regret_s"], [5, 10, 20, 40])]
+    fig, axes = plt.subplots(1, 3, figsize=(10, 2.9), sharey=True)
+    for ax, (title, ser, ticks) in zip(axes, panels):
+        for k, m in enumerate(ms):
+            ax.plot([ser[m]], [k], "o", ms=8, color=style.colour(m), mec="white", mew=2)
+        ax.set_xscale("log")
+        ax.xaxis.set_major_locator(FixedLocator(ticks))
+        ax.xaxis.set_minor_locator(NullLocator())
+        ax.xaxis.set_minor_formatter(NullFormatter())
+        ax.set_xticklabels([f"{x:g}" for x in ticks])
+        lo, hi = min(ser[m] for m in ms), max(ser[m] for m in ms)
+        ax.set_xlim(lo / 1.25, hi * 1.25)
+        ax.set_title(title, fontsize=9)
+        ax.grid(axis="y", visible=False)
+    axes[0].set_yticks(range(len(ms)), [style.label(m) for m in ms])
+    axes[0].set_ylim(-0.6, len(ms) - 0.4)
+    fig.suptitle("Better forecasts cut ETA error; route choice changes only for large errors",
+                 fontsize=10, color=style.INK, y=1.02)
+    fig.tight_layout()
     style.save(fig, out / "figures" / "forecast_vs_regret")
 
 

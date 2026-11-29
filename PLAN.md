@@ -89,13 +89,13 @@ Faz 2–3 ve Faz 3–4 paralel yürür. Faz 3'ün ilk iş günü sadece OSM ağ�
 
 **Hedef:** LSTM ve Graph WaveNet eğitilmiş, baseline'larla aynı tabloda.
 
-- [ ] Ortak eğitici: maskeli MAE, AdamW, karışık hassasiyet (AMP), erken durdurma, TensorBoard ya da CSV log, en iyi checkpoint
-- [ ] Grafsız LSTM (hücreler arasında paylaşılan kodlayıcı + takvim/hava → 24 saat çıktı)
-- [ ] Graph WaveNet (genişletilmiş nedensel TCN + difüzyon GCN, geohash komşuluk + öğrenilen komşuluk)
-- [ ] 8 GB'a sığma testi: N=500, batch 16 ile bellek ölçümü; sığmazsa batch ya da N düşür
-- [ ] Kısa deneme (1–2 epoch) → tam eğitim (izin alarak)
-- [ ] Doğrulamada küçük hiperparametre taraması (öğrenme oranı, gizli boyut), en fazla 4–6 koşu
-- [ ] Test sonuçları `outputs/metrics/forecast_all.csv`
+- [x] Ortak eğitici: maskeli MAE, AdamW, karışık hassasiyet (AMP), erken durdurma, TensorBoard ya da CSV log, en iyi checkpoint
+- [x] Grafsız LSTM (hücreler arasında paylaşılan kodlayıcı + takvim/hava → 24 saat çıktı)
+- [x] Graph WaveNet (genişletilmiş nedensel TCN + difüzyon GCN, geohash komşuluk + öğrenilen komşuluk)
+- [x] 8 GB'a sığma testi: N=500, batch 16 ile bellek ölçümü; sığmazsa batch ya da N düşür (N=516: GWNet 6,4 GB, LSTM 7,2 GB → hücre alt-örneklemesiyle küçüldü)
+- [x] Kısa deneme (1–2 epoch) → tam eğitim (izin alarak)
+- [ ] Doğrulamada küçük hiperparametre taraması (öğrenme oranı, gizli boyut), en fazla 4–6 koşu (LSTM'de, GPU boşalınca)
+- [x] Test sonuçları `outputs/metrics/forecast_all.csv`
 
 **Kontrol:** En az bir DL modeli tarihsel ortalamayı test MAE'de geçiyor. Geçemiyorsa bu da bir sonuçtur, ama nedenini (veri azlığı, gürültü) analiz et.
 

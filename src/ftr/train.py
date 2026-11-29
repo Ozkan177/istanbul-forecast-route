@@ -279,14 +279,23 @@ def main(argv: list[str] | None = None) -> int:
     print(view[["split", "slice", "mae", "rmse", "mape", "days"]].round(3).to_string(index=False))
     print(f"{tag}: best val MAE {best:.3f} at epoch {res['best_epoch'].iloc[-1]}, {len(log)} epochs, {total_min:.1f} min")
     (out / "logs" / f"{tag}_args.json").write_text(json.dumps(vars(args), indent=2), "utf-8")
+    _exit_now(0)  # before the cuDNN RNN objects of this frame are freed, see _exit_now
     return 0
 
 
-if __name__ == "__main__":
-    code = main()
+def _exit_now(code: int) -> None:
+    """Exit without interpreter teardown.
+
+    On Windows, freeing cuDNN RNN state at the end of a run can crash the process with
+    0xC0000409 after every file is written, which scripts would read as a failure. All
+    outputs are closed by now, so skip the teardown and report the real exit code.
+    """
+    import os
+
     sys.stdout.flush()
     sys.stderr.flush()
-    # PyTorch/CUDA teardown on Windows can crash with 0xC0000409 after all files are
-    # written; skip interpreter shutdown so scripts see the real exit code.
-    import os
     os._exit(code)
+
+
+if __name__ == "__main__":
+    _exit_now(main())
