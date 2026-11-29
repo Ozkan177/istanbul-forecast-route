@@ -66,4 +66,17 @@ Step "result figures" @("-m", "ftr.viz.figures")
 Step "method schema" @("-m", "ftr.viz.schema")
 Step "example route" @("-m", "ftr.viz.routes", "--methods", "freeflow", "histavg", "gwnet")
 Step "demo map" @("-m", "ftr.viz.demo")
-Write-Host "All done. Tables in outputs\metrics, figures in outputs\figures." -ForegroundColor Green
+
+# 6) paper: numbers, tables and figures from the results, then PDF if Tectonic is installed
+Step "paper numbers and tables" @("-m", "ftr.paper")
+if (Get-Command tectonic -ErrorAction SilentlyContinue) {
+    Write-Host ">> paper PDF (tectonic)" -ForegroundColor Cyan
+    Push-Location (Join-Path $root "paper")
+    & tectonic main.tex
+    $code = $LASTEXITCODE
+    Pop-Location
+    if ($code -ne 0) { throw "Failed: tectonic (exit code $code)" }
+} else {
+    Write-Host "   tectonic not found: build paper\main.tex on Overleaf or install Tectonic" -ForegroundColor Yellow
+}
+Write-Host "All done. Tables in outputs\metrics, figures in outputs\figures, paper in paper\main.pdf." -ForegroundColor Green

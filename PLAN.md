@@ -118,10 +118,10 @@ Faz 2–3 ve Faz 3–4 paralel yürür. Faz 3'ün ilk iş günü sadece OSM ağ�
 
 Hocanın istediği bölümler: Abstract, Introduction (katkılar listesi), Related Work, Data, Method, Experiments (baseline'a karşı, en az bir ablation, tablolar ve figürler), Discussion and Limitations, Conclusion.
 
-- [ ] IEEE konferans şablonu (LaTeX), şablon örnek metinleri tamamen silinmiş
-- [ ] 4 sayfa
-- [ ] Repo linki; README'de veriyi indirme ve sonuçları üretme adımları
-- [ ] Hocanın kontrol listesi tamamlandı
+- [x] IEEE konferans şablonu (LaTeX), şablon örnek metinleri tamamen silinmiş (`paper/main.tex`, IEEEtran sınıfıyla sıfırdan yazıldı; sayılar `python -m ftr.paper` ile CSV'lerden)
+- [x] 4 sayfa (Tectonic ile derlendi: 4 sayfa, taşma yok)
+- [x] Repo linki; README'de veriyi indirme ve sonuçları üretme adımları
+- [ ] Hocanın kontrol listesi tamamlandı (4 sayfa, LaTeX, şablon metni yok, kodla yeniden üretim tamam; repo private: hocaya erişim verilmeli ya da public yapılmalı; ekip metni okuyup onaylamalı)
 
 ## Bilinen riskler
 

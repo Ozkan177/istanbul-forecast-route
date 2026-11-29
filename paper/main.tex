@@ -1,0 +1,154 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{iftex}
+\ifXeTeX
+  % Tectonic/XeTeX: Times-like text font, as IEEEtran uses Times under pdfLaTeX
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+    ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\fi
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{url}
+\usepackage{xspace}
+\graphicspath{{figures/}}
+\setlength{\tabcolsep}{4pt}
+\input{generated/numbers.tex}
+
+\begin{document}
+
+\title{Forecast, Then Route: Day-Ahead Traffic Forecasts\\ Judged by Routing Regret in Istanbul}
+
+\author{\IEEEauthorblockN{\"{O}zkan Damdelen (20220808057) \quad Muhammed \.{I}kbal Ceyhan (20220808037)}
+\IEEEauthorblockA{Computer Engineering, Akdeniz University, Antalya, Turkey}}
+
+\maketitle
+
+\begin{abstract}
+A trip planned tonight for tomorrow needs tomorrow's traffic. We forecast the 24 hourly mean speeds of the next day for \NCells geohash cells of central Istanbul from open municipal data, turn them into hourly speeds on the \NEdges edges of the OpenStreetMap road network and plan time-dependent routes. Six forecasters, from free flow and a historical average to LightGBM, an LSTM and Graph WaveNet, are ranked twice: by forecast error and by routing regret, the time a route planned on the forecast loses against the route planned on the traffic that actually happened. On the January 2025 test month LightGBM reaches an MAE of \MAElgbm km/h, the LSTM \MAElstm and Graph WaveNet \MAEgwnet, against \MAEha for the historical average. The learned models cut the travel-time (ETA) error significantly, but their mean regret over \NQueries trips (\RGlgbm--\RGgwnet\,s) is not significantly lower than that of the historical average (\RGha\,s); only large forecast errors, such as free flow (\RGff\,s), cost route quality. Holiday and weather features reduce regret significantly, while the road-cell graph does not help.
+\end{abstract}
+
+\begin{IEEEkeywords}
+traffic forecasting, time-dependent routing, Graph WaveNet, LSTM, regret, Istanbul
+\end{IEEEkeywords}
+
+\section{Introduction}
+Delivery, service and commuter trips are often planned the evening before. The planner then needs a forecast of the whole next day, not of the next hour, and a forecast is only useful if it leads to better routes. Most traffic forecasting work, however, predicts minutes to an hour ahead and scores models by MAE alone~\cite{li2018,wu2019,t4c2021}. Whether a lower MAE gives better routes is rarely measured.
+
+We study this question on Istanbul, using the hourly speed data that the Istanbul Metropolitan Municipality (IBB) publishes for geohash cells. At midnight of day $t$ each model forecasts the hourly speeds of day $t+1$; a time-dependent router then plans trips on these forecasts, and each route is re-timed on the speeds that really occurred. Our contributions are:
+\begin{itemize}
+\item an open, reproducible pipeline from the IBB data to day-ahead cell forecasts, OpenStreetMap edge speeds and a time-dependent A* router with first-in-first-out (FIFO) travel times;
+\item a comparison of six forecasters, including an LSTM and Graph WaveNet, by forecast error, ETA error and routing regret, with paired bootstrap confidence intervals;
+\item the finding that better forecasts sharpen ETAs but rarely change the chosen route, and ablations showing that holiday and weather features reduce regret while the cell graph does not.
+\end{itemize}
+
+\section{Related Work}
+Olug \emph{et al.}~\cite{olug2024} build a graph benchmark from the same IBB data for one-hour-ahead congestion classification, and Utku~\cite{utku2023} forecasts short-term Istanbul traffic with an LSTM; neither plans routes. Traffic4cast~\cite{t4c2021}, which includes Istanbul, forecasts at most one hour ahead on a pixel grid without a routing step. Spatio-temporal graph networks such as DCRNN~\cite{li2018} and Graph WaveNet~\cite{wu2019} set the state of the art for short horizons. Singer \emph{et al.}~\cite{singer2026} route on predicted traffic and report excess travel time, with a low-rank statistical model in Seoul. Time-dependent shortest paths with step speeds follow Ichoua \emph{et al.}~\cite{ichoua2003}. We combine a day-ahead deep forecaster with calendar and weather inputs and judge it by routing regret on the real road network.
+
+\section{Data}
+\emph{Traffic.} The IBB Hourly Traffic Density data set has one row per geohash-6 cell (about $0.6\times0.9$\,km) and hour with the minimum, maximum and mean speed and the number of distinct vehicles. We use the \NMonths monthly files from June 2021 (after the spring 2021 lockdown) to January 2025, the last published month. \NCellsAll cells report regularly. We keep a connected core region in the city centre: \NCells cells that report in at least 95\% of the hours. Weekday speeds bottom out at \PMMinHour (\PMMinSpeed\,km/h), which confirms that the time stamps are Istanbul local time. Hours in which fewer than half of the selected cells report (\OutageHours hours of portal outages) are treated as missing, and cell-hours with fewer than five vehicles (\LowVehShare\% of all rows, \LowVehShareThree\% at 03:00) are left out of the loss. The resulting tensor covers \NHours hours $\times$ \NCells cells, with \ObsShare\% of the cell-hours observed.
+
+\emph{Covariates.} Hourly ERA5 weather~\cite{hersbach2020} for two points (temperature, precipitation, rain, snow, wind) comes from the Open-Meteo archive. Turkish public holidays, including both bayrams, and a flag for the eve of a bayram (\emph{arife}) form the calendar together with cyclic hour, weekday and day-of-year terms ($F=\NFeat$ features in all). The road network is the OpenStreetMap drive network of the region plus a 1\,km buffer, loaded with OSMnx~\cite{boeing2017}: \NNodes nodes, \NEdges edges and \RoadKm\,km after removing bus-only lanes and keeping the largest strongly connected component.
+
+\emph{Splits.} Training covers June 2021 to November 2024 (\NTrainSamples issue times on \NTrainDays days), validation December 2024 and testing January 2025. Portal outages leave \NValDays usable validation days; all \NTestDays test days are kept, including 1 January.
+
+\section{Method}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{method_schema.pdf}
+\caption{Pipeline. Each forecaster's cell speeds for day $t+1$ become edge speeds, a time-dependent A* plans the route, and the route is re-timed on the real speeds of the day and compared with the oracle route (regret).}
+\label{fig:schema}
+\end{figure*}
+Fig.~\ref{fig:schema} summarises the pipeline.
+
+\emph{Task.} At 00:00 of day $t$ a model sees the 168 hours before and the calendar and weather of day $t+1$, and predicts the 24 hourly mean speeds of every cell on day $t+1$ (lead 24--48\,h). Training uses every hour as issue time; validation and test use midnight only.
+
+\emph{Baselines.} (i) Free flow: per cell, the 85th percentile of training speeds between 02:00 and 05:00; for routing, the OpenStreetMap speed of each edge. (ii) Historical average per cell, weekday and hour; holidays take the Sunday profile. (iii) Seasonal naive: the same hour one week earlier. (iv) Graph-free LightGBM~\cite{ke2017}, trained on midnight issue times (half of the rows, L1 loss), with same-hour lags, the last day's deviation from the profile, calendar, weather and the cell id.
+
+\emph{Deep models.} Both models predict a correction to the historical-average prior. An encoder turns the input week into a context vector per cell; a shared decoder maps the context, the target hour's calendar and weather, the prior and a cell embedding to the correction, so the two models differ only in the encoder. The LSTM~\cite{hochreiter1997} (\Paramslstm parameters) encodes each cell's week on its own. Graph WaveNet~\cite{wu2019} (\Paramsgwnet parameters) stacks eight gated dilated causal convolutions with a 168-hour receptive field and diffusion graph convolutions over the geohash 8-neighbour adjacency (\AdjEdges edges) and a learned adaptive adjacency. Training minimises the masked MAE in km/h with AdamW, bf16 mixed precision and early stopping on validation MAE, on one RTX 5060 (8\,GB).
+
+\emph{From cells to edges.} Each edge is sampled every 25\,m and every piece is assigned to its geohash cell, which gives length shares $s_{ec}$ with $\sum_c s_{ec}=1$. The speed of edge $e$ at hour $h$ scales its OpenStreetMap speed by how congested its cells are:
+\begin{equation}
+v_e(h)=v_e^{\mathrm{osm}}\sum_c s_{ec}\,\mathrm{clip}\!\left(\frac{\hat v_c(h)}{v_c^{\mathrm{ff}}},\,0.1,\,1.2\right),
+\label{eq:ratio}
+\end{equation}
+so a motorway and a side street in the same cell keep different speeds; cells without data use ratio 1.
+
+\emph{Routing and regret.} Speeds are constant within an hour, and a vehicle crossing an hour boundary continues at the new speed, which keeps travel times FIFO~\cite{ichoua2003}. A time-dependent A*~\cite{hart1968} on the arrival time, with great-circle distance over the network's maximum speed as an admissible heuristic, returns the earliest-arrival route. For \NQueries random test trips (straight line $\geq$ \MinKm\,km, departures 06:00--22:00) each method plans a route $P_m$ on its own speeds; $T(P)$ is the travel time of $P$ under the real speeds of that day and $P^\star$ the route planned on them:
+\begin{equation}
+\mathrm{regret}_m=T(P_m)-T(P^\star)\geq 0 .
+\end{equation}
+We also report the ETA error, the gap between the planned and the real travel time of $P_m$.
+
+\begin{table}[t]
+\centering
+\caption{Day-ahead forecast error on the test month (km/h; MAPE in \%). Peak: 07--10 and 17--20\,h. 1 Jan is the only holiday.}
+\label{tab:forecast}
+\small
+\input{generated/table_forecast.tex}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Routing on \NQueries test trips (mean oracle trip \OracleMin\,min): mean and p90 regret (s), share of trips without regret, mean ETA error (s), and mean regret on \NJanQueries trips on 1 January (s).}
+\label{tab:routing}
+\small
+\input{generated/table_routing.tex}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{forecast_vs_regret.pdf}
+\caption{Test forecast MAE, ETA error and routing regret per method (log scales). Lower forecast error carries over to the ETA, but among the four best forecasts the regret barely moves.}
+\label{fig:dots}
+\end{figure*}
+
+\section{Experiments and Results}
+\emph{Forecasts.} Table~\ref{tab:forecast} lists the test errors. The historical average is a strong baseline (MAPE \MAPEha\%), well ahead of the seasonal naive forecast. All learned models beat it: per test day the MAE drops by \CIMAElgbm\,km/h for LightGBM, \CIMAElstm for the LSTM and \CIMAEgwnet for Graph WaveNet (mean and 95\% paired bootstrap interval~\cite{efron1993}), on \Betterlgbm, \Betterlstm and \Bettergwnet\% of the days. LightGBM is the most accurate model; the two deep models are close to it but do not pass it. Graph WaveNet reached its best validation score in epoch \BestEpochgwnet of \Epochsgwnet (\Minutesgwnet\,min of training); the LSTM trained in \Minuteslstm\,min. On 1 January the seasonal naive forecast copies an ordinary Wednesday and fails, while the learned models and the historical average with its Sunday profile stay close.
+
+\emph{Routing.} Table~\ref{tab:routing} and Fig.~\ref{fig:dots} show the routing results. Routing on free-flow speeds loses \RGff\,s per trip on average and misjudges travel times by \ETAff\,s (\ETApctff\%). Any reasonable forecast removes most of this: the historical average loses \RGha\,s, the learned models \RGlgbm--\RGgwnet\,s. Against the historical average, the learned models reduce the ETA error by \CIETAlgbm\,s (LightGBM), \CIETAlstm\,s (LSTM) and \CIETAgwnet\,s (Graph WaveNet), but their regret differences, \CIRGlgbm, \CIRGlstm and \CIRGgwnet\,s, are not significant. Large errors do cost route quality: seasonal naive adds \CIRGsn\,s per trip and \JRsn\,s on 1 January. Fig.~\ref{fig:route} shows a typical failure of free-flow routing.
+
+\begin{table}[t]
+\centering
+\caption{Ablations on the test month: MAE (km/h), MAE on 1 January, mean regret (s) and ETA error (\%). Lead is the time from issue to target.}
+\label{tab:ablation}
+\small
+\input{generated/table_ablation.tex}
+\end{table}
+
+\emph{Ablations.} Table~\ref{tab:ablation} removes one ingredient at a time. Without holiday features the LSTM's error on 1 January rises from \AbJanFullL to \AbJanNoHolL\,km/h and its regret grows by \AbCIRGNoHolL\,s per trip; without weather the regret grows by \AbCIRGNoWeaL\,s. Both differences are significant, although the month-wide MAE changes little (\AbCIMAENoHolL and \AbCIMAENoWeaL\,km/h), because the effect concentrates on few days. Graph WaveNet without its graph, using identity supports, is \emph{more} accurate (\AbCIMAENoGraphG\,km/h) with similar regret: at this horizon the graph does not help. Using raw cell speeds instead of~\eqref{eq:ratio} raises the regret from \AbRGFullG to \AbRGRawG\,s. The error grows slowly with the lead time, from \AbMAEHOneL (0--24\,h) to \AbMAEFullL (24--48\,h) and \AbMAEHSevenL\,km/h (144--168\,h). A small sweep of learning rate and hidden size for the LSTM gave test MAEs of \SweepTestLo--\SweepTestHi; the setting that was best on validation scored \SweepValBestTest, so we keep the default.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{route_example.pdf}
+\caption{A test trip on Thursday 2 January 2025. On free-flow speeds the router expects a fast detour; on the real traffic it takes 12 minutes longer than the oracle route, which the historical average and Graph WaveNet both find.}
+\label{fig:route}
+\end{figure}
+
+\section{Discussion and Limitations}
+Routing regret is a coarse, robust target. Between two plausible routes the forecast only has to rank them correctly. A likely reason for the small regret gaps, which we did not measure directly, is that much of the day-to-day forecast error is shared by neighbouring cells and shifts competing routes alike. Better forecasts therefore mainly improve the ETA, while the route choice needs only to avoid large errors, which the calendar handles on holidays. This suggests evaluating day-ahead forecasters on the decision they support, not on MAE alone.
+
+The study has clear limits. Cell speeds mix road classes; the ratio model reduces but does not remove this. There is one test month with a single holiday, and only \NValDays validation days, which made early stopping and the hyper-parameter sweep noisy. Observed ERA5 weather stands in for a weather forecast, which flatters the weather features. Extended bayram holidays announced by the government are not in the calendar. Graph WaveNet was not tuned, so a better-tuned graph model may still help.
+
+\section{Conclusion}
+We built a day-ahead forecast-then-route pipeline for Istanbul and ranked six forecasters by error and by routing regret. Learned models, LightGBM first, beat the historical average on error and on ETA, but not on regret, and the road-cell graph adds nothing at this horizon. Holiday and weather information matter for both. Code, data download and a script that reproduces all tables and figures are at \url{https://github.com/Ozkan177/istanbul-forecast-route}.
+
+\begin{thebibliography}{99}
+\footnotesize
+\bibitem{li2018} Y. Li, R. Yu, C. Shahabi, and Y. Liu, ``Diffusion convolutional recurrent neural network: Data-driven traffic forecasting,'' in \emph{Proc. ICLR}, 2018.
+\bibitem{wu2019} Z. Wu, S. Pan, G. Long, J. Jiang, and C. Zhang, ``Graph WaveNet for deep spatial-temporal graph modeling,'' in \emph{Proc. IJCAI}, 2019.
+\bibitem{t4c2021} C. Eichenberger \emph{et al.}, ``Traffic4cast at NeurIPS 2021: Temporal and spatial few-shot transfer learning in gridded geo-spatial processes,'' in \emph{Proc. NeurIPS 2021 Comp. Demo. Track}, PMLR vol.~176, pp.~97--112, 2022.
+\bibitem{olug2024} E. Olug, K. Kaya, R. Tugay, and \c{S}. G\"und\"uz \"O\u{g}\"ud\"uc\"u, ``IBB traffic graph data: Benchmarking and road traffic prediction model,'' in \emph{Proc. IEEE CAMAD}, 2024, arXiv:2408.01016.
+\bibitem{utku2023} A. Utku, ``Derin \"o\u{g}renme tabanl{\i} trafik yo\u{g}unlu\u{g}u tahmini: \.{I}stanbul i\c{c}in bir vaka \c{c}al{\i}\c{s}mas{\i},'' \emph{D\"uzce \"Univ. Bilim ve Teknoloji Derg.}, vol.~11, no.~3, pp.~1584--1598, 2023.
+\bibitem{singer2026} O. Singer, I. Bistritz, G. Park, W. Byeon, Y. Sung, and A. Leshem, ``Low-rank cyclostationarity predictive routing is almost as good as real-time data-based routing,'' arXiv:2603.09579, 2026.
+\bibitem{ichoua2003} S. Ichoua, M. Gendreau, and J.-Y. Potvin, ``Vehicle dispatching with time-dependent travel times,'' \emph{Eur. J. Oper. Res.}, vol.~144, no.~2, pp.~379--396, 2003.
+\bibitem{hersbach2020} H. Hersbach \emph{et al.}, ``The ERA5 global reanalysis,'' \emph{Q. J. R. Meteorol. Soc.}, vol.~146, no.~730, pp.~1999--2049, 2020.
+\bibitem{boeing2017} G. Boeing, ``OSMnx: New methods for acquiring, constructing, analyzing, and visualizing complex street networks,'' \emph{Comput. Environ. Urban Syst.}, vol.~65, pp.~126--139, 2017.
+\bibitem{ke2017} G. Ke \emph{et al.}, ``LightGBM: A highly efficient gradient boosting decision tree,'' in \emph{Proc. NeurIPS}, 2017, pp.~3146--3154.
+\bibitem{hochreiter1997} S. Hochreiter and J. Schmidhuber, ``Long short-term memory,'' \emph{Neural Comput.}, vol.~9, no.~8, pp.~1735--1780, 1997.
+\bibitem{hart1968} P. E. Hart, N. J. Nilsson, and B. Raphael, ``A formal basis for the heuristic determination of minimum cost paths,'' \emph{IEEE Trans. Syst. Sci. Cybern.}, vol.~4, no.~2, pp.~100--107, 1968.
+\bibitem{efron1993} B. Efron and R. J. Tibshirani, \emph{An Introduction to the Bootstrap}. New York, NY, USA: Chapman \& Hall, 1993.
+\end{thebibliography}
+
+\end{document}

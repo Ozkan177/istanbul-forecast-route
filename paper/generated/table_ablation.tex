@@ -1,0 +1,15 @@
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Variant & MAE & 1 Jan & Regret & ETA\,\% \\
+\midrule
+LSTM, full (lead 24--48\,h) & 2.53 & 3.11 & 6.0 & 4.2 \\
+\quad no holiday features & 2.61 & 5.77 & 7.7 & 4.8 \\
+\quad no weather & 2.55 & 3.36 & 7.2 & 4.5 \\
+\quad lead 0--24\,h & 2.42 & -- & 6.0 & 3.8 \\
+\quad lead 144--168\,h & 2.62 & -- & 6.5 & 4.8 \\
+\midrule
+Graph WaveNet, full & 2.55 & 3.13 & 6.2 & 4.3 \\
+\quad no graph (identity) & 2.49 & 3.00 & 5.9 & 4.2 \\
+\quad raw cell speed on edges & 2.55 & 3.13 & 7.9 & 4.5 \\
+\bottomrule
+\end{tabular}

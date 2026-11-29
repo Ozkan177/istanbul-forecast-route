@@ -48,6 +48,15 @@ Tables are written to `outputs/metrics/` (tracked in git), figures to `outputs/f
 predictions to `outputs/preds/`. If the IBB portal refuses scripted downloads, the downloader
 prints the file list to fetch in a browser into `data/raw/`.
 
+## Paper
+`paper/main.tex` is the 4-page IEEE conference paper. Its numbers and tables are generated from
+`outputs/metrics` and the figures copied from `outputs/figures`:
+
+```powershell
+.venv\Scripts\python -m ftr.paper     # paper/generated/*.tex and paper/figures/*.pdf
+cd paper; tectonic main.tex           # or upload the paper/ folder to Overleaf (pdfLaTeX)
+```
+
 ## Layout
 `src/ftr/data` (download, cleaning, cells, dataset), `src/ftr/models` (baselines, LightGBM,
 LSTM, Graph WaveNet), `src/ftr/train.py`, `src/ftr/forecast_eval.py`, `src/ftr/routing`

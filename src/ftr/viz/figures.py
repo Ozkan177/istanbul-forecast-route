@@ -119,9 +119,7 @@ def forecast_vs_regret(out: Path, methods: list[str]) -> None:
         ax.grid(axis="y", visible=False)
     axes[0].set_yticks(range(len(ms)), [style.label(m) for m in ms])
     axes[0].set_ylim(-0.6, len(ms) - 0.4)
-    fig.suptitle("Better forecasts cut ETA error; route choice changes only for large errors",
-                 fontsize=10, color=style.INK, y=1.02)
-    fig.tight_layout()
+    fig.tight_layout()  # no suptitle: the paper caption and the slide title carry the message
     style.save(fig, out / "figures" / "forecast_vs_regret")
 
 

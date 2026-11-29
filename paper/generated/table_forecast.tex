@@ -1,0 +1,13 @@
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Model & MAE & RMSE & MAPE\,\% & Peak & 1 Jan \\
+\midrule
+Free flow & 12.78 & 16.39 & 43.3 & 16.58 & 9.66 \\
+Seasonal naive & 3.41 & 5.57 & 9.5 & 3.62 & 7.06 \\
+Historical average & 2.81 & 4.34 & 8.0 & 2.91 & 3.13 \\
+\midrule
+\textbf{LightGBM} & 2.47 & 3.92 & 7.0 & 2.55 & 3.28 \\
+LSTM & 2.53 & 3.99 & 7.1 & 2.67 & 3.11 \\
+Graph WaveNet & 2.55 & 3.98 & 7.2 & 2.73 & 3.13 \\
+\bottomrule
+\end{tabular}
