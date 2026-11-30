@@ -1,5 +1,8 @@
 # Claude Code Promptları
 
+> Faz 0–7 bu promptlarla Özkan'ın bilgisayarında tamamlandı (sonuçlar `docs/LOG.md`'de).
+> Muhammed İkbal'in yeniden üretim, kod sahipliği ve kalan işler için promptları `PROMPTS_A.md`'de.
+
 Her fazın başında ilgili promptu VS Code'daki Claude Code paneline yapıştır. Bir faz bitmeden sonrakine geçme. Claude bir şey sorarsa cevapla, uzun bir eğitimi ya da yükleme işini başlatmadan önce senden onay isteyecek.
 
 Promptlar kısa tutuldu, çünkü ayrıntılar `CLAUDE.md` ve `PLAN.md` dosyalarında var ve Claude bunları okuyor.

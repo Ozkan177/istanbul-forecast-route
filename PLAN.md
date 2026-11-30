@@ -35,7 +35,7 @@ Faz 2–3 ve Faz 3–4 paralel yürür. Faz 3'ün ilk iş günü sadece OSM ağ�
 - [x] `scripts/setup_venv.ps1` çalıştı: `.venv`, PyTorch CUDA 12.8+ sürümü ve `requirements.txt` kurulu (torch 2.11.0+cu128)
 - [x] `python scripts/check_env.py` hepsi OK diyor (GPU yeteneği 12.0, matris çarpımı GPU'da çalışıyor)
 - [x] `src/ftr/` alt paketleri (data, models, routing, viz) ve `pytest` ile çalışan bir smoke test
-- [ ] Git kullanıcı adı/e-posta ayarlı, GitHub'da private repo açıldı, Muhammed İkbal davet edildi (ad/e-posta ve repo tamam; daveti Özkan GitHub'dan yapacak)
+- [ ] Git kullanıcı adı/e-posta ayarlı, GitHub'da private repo açıldı, Muhammed İkbal davet edildi (ad/e-posta ve repo tamam; davet gönderildi: muhammedceyhan, kabul bekleniyor)
 - [x] İlk commit (veri ve .venv hariç)
 
 **Kontrol:** `check_env.py` çıktısında hata yok; `git log` ilk commit'i gösteriyor.

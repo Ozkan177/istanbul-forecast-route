@@ -6,7 +6,8 @@ ranked by forecast error **and** by routing regret against the real traffic of t
 
 The submitted proposal is `docs/proposal/proposal.tex` (PDF next to it). The course
 hand-out is `docs/DL_Project_Hand-Out.pdf`. The work plan with phases and checkboxes is
-`PLAN.md`. Ready-made phase prompts are in `PROMPTS.md`.
+`PLAN.md`. Ready-made phase prompts are in `PROMPTS.md`. Muhammed İkbal's onboarding plan and
+prompts for role A are `PLAN_A.md` and `PROMPTS_A.md`; results so far are in `docs/LOG.md`.
 
 ## People and roles
 - Özkan Damdelen (20220808057), role **B**: cell→edge mapping, time-dependent A*, regret pipeline, demo.
@@ -25,15 +26,22 @@ hand-out is `docs/DL_Project_Hand-Out.pdf`. The work plan with phases and checkb
 - **Never** add `Co-Authored-By: Claude`, "Generated with Claude Code" or any other Claude
   attribution line to commit messages or PR descriptions.
 - Commit after each working step with a plain English message. Never commit `data/`,
-  `outputs/`, `.venv/`, model checkpoints or any file over 50 MB.
+  `outputs/` (except `outputs/metrics/*.csv`), `.venv/`, model checkpoints or any file over 50 MB.
+- Muhammed İkbal works on branches (`a/<topic>`) and opens pull requests with `gh`; Özkan
+  merges. Do not push to `main` from his machine.
 
 ## Machine
-- Windows 11 Pro, Ryzen 5 7500F, 32 GB RAM, RTX 5060 8 GB (Blackwell, compute capability 12.0).
-- PyTorch must be a CUDA 12.8+ build (`--index-url https://download.pytorch.org/whl/cu128`
-  or newer); older CUDA builds do not support this GPU. Verify with `python scripts/check_env.py`.
+- Özkan's machine: Windows 11 Pro, Ryzen 5 7500F, 32 GB RAM, RTX 5060 8 GB (Blackwell,
+  compute capability 12.0). The timings in `docs/LOG.md` were measured there.
+- Muhammed İkbal's machine is different: check its GPU, VRAM and compute capability first
+  (`nvidia-smi`, `scripts/check_env.py`) and adapt the PyTorch CUDA build, batch size and time
+  estimates to it.
+- PyTorch must be a CUDA 12.8+ build for the RTX 5060 (`--index-url https://download.pytorch.org/whl/cu128`
+  or newer); older CUDA builds do not support Blackwell. Verify with `python scripts/check_env.py`.
 - Python 3.12 in `.venv` at the repo root. Use `.venv\Scripts\python` explicitly in commands.
 - Shell is PowerShell (Git Bash also available). Use paths that work on Windows (`pathlib`).
-- The repo lives on the D: data disk. Raw data (~7 GB) goes in `data/raw/`.
+- Raw data (~5 GB for 2021-06 → 2025-01) goes in `data/raw/`; with `.venv` (~5 GB) the repo is
+  best kept outside OneDrive-synced folders.
 - 8 GB VRAM: use mixed precision (`torch.autocast` with bf16/fp16), keep batch sizes modest,
   and start with the core region (300–800 cells) before trying the whole city.
 
