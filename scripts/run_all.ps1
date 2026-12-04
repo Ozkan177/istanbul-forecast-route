@@ -51,6 +51,7 @@ Step "road network" @("-m", "ftr.routing.graph")
 Step "regret, all methods" @("-m", "ftr.routing.regret", "--methods", "freeflow", "snaive", "histavg", "lgbm", "lstm", "gwnet")
 Step "regret, 1 January" @("-m", "ftr.routing.regret", "--methods", "freeflow", "snaive", "histavg", "lgbm", "lstm", "gwnet", "--days", "2025-01-01", "--n", "300", "--out", "regret_jan1")
 Step "paired bootstrap CIs" @("-m", "ftr.stats")
+Step "error vs time since training" @("-m", "ftr.drift")
 
 # 4) ablations: features and horizon on the LSTM, graph and edge-speed method on GWNet.
 #    Existing ablation predictions are reused unless -SkipTraining is off and they are missing.

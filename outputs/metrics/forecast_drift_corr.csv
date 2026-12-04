@@ -1,0 +1,5 @@
+model,n_days,pearson_r_days_vs_mae,slope_kmh_per_week
+histavg,31,0.2092,0.0247
+lgbm,31,-0.1349,-0.0220
+lstm,31,0.0803,0.0106
+gwnet,31,0.1570,0.0207

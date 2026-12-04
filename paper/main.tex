@@ -119,6 +119,8 @@ We also report the ETA error, the gap between the planned and the real travel ti
 
 \emph{Ablations.} Table~\ref{tab:ablation} removes one ingredient at a time. Without holiday features the LSTM's error on 1 January rises from \AbJanFullL to \AbJanNoHolL\,km/h and its regret grows by \AbCIRGNoHolL\,s per trip; without weather the regret grows by \AbCIRGNoWeaL\,s. Both differences are significant, although the month-wide MAE changes little (\AbCIMAENoHolL and \AbCIMAENoWeaL\,km/h), because the effect concentrates on few days. Graph WaveNet without its graph, using identity supports, is \emph{more} accurate (\AbCIMAENoGraphG\,km/h) with similar regret: at this horizon the graph does not help. Using raw cell speeds instead of~\eqref{eq:ratio} raises the regret from \AbRGFullG to \AbRGRawG\,s. The error grows slowly with the lead time, from \AbMAEHOneL (0--24\,h) to \AbMAEFullL (24--48\,h) and \AbMAEHSevenL\,km/h (144--168\,h). A small sweep of learning rate and hidden size for the LSTM gave test MAEs of \SweepTestLo--\SweepTestHi; the setting that was best on validation scored \SweepValBestTest, so we keep the default.
 
+\emph{Ageing.} The test days lie \DriftDaysFrom--\DriftDaysTo days after the last training day. Daily MAE shows no trend with that distance: the correlation lies between \DriftRLo and \DriftRHi for the four main forecasts (31 days), slopes stay within \DriftSlopeMax\,km/h per week, and the LSTM scores \DriftLstmFirst in the first eight test days and \DriftLstmLast in the last ones. IBB has published no data after January 2025, so longer gaps could not be tested.
+
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{route_example.pdf}

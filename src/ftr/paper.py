@@ -181,6 +181,17 @@ def main() -> int:
     add("SweepTestHi", f(sw.test_mae.max()))
     add("SweepValBestTest", f(sw.sort_values("val_mae").test_mae.iloc[0]))
 
+    dr = pd.read_csv(M / "forecast_drift.csv")
+    dc = pd.read_csv(M / "forecast_drift_corr.csv")
+    add("DriftDaysFrom", f"{dr.days_from.min()}")
+    add("DriftDaysTo", f"{dr.days_to.max()}")
+    add("DriftRLo", f"${f(dc.pearson_r_days_vs_mae.min())}$")
+    add("DriftRHi", f"${f(dc.pearson_r_days_vs_mae.max())}$")
+    add("DriftSlopeMax", f(dc.slope_kmh_per_week.abs().max()))
+    lb = dr[dr.model == "lstm"].sort_values("bin")
+    add("DriftLstmFirst", f(lb.mae.iloc[0]))
+    add("DriftLstmLast", f(lb.mae.iloc[-1]))
+
     (GEN / "numbers.tex").write_text("\n".join(lines) + "\n", "utf-8")
     for name in FIGS:
         src = out / "figures" / f"{name}.pdf"
