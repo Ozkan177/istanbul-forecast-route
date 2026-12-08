@@ -41,7 +41,11 @@ def test_seed_makes_torch_reproducible() -> None:
 
 def test_gpu_matmul() -> None:
     torch = pytest.importorskip("torch")
-    if not torch.cuda.is_available():
-        pytest.skip("no CUDA device")
-    x = torch.ones(64, 64, device="cuda")
+    if torch.cuda.is_available():
+        device = "cuda"
+    elif torch.backends.mps.is_available():
+        device = "mps"  # Apple Silicon
+    else:
+        pytest.skip("no CUDA or MPS device")
+    x = torch.ones(64, 64, device=device)
     assert (x @ x)[0, 0].item() == 64.0
