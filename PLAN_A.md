@@ -66,9 +66,9 @@ da Özkan'dan checkpoint iste.
 Tarihler sunuma (18–21 Aralık) göre önerilen sıradır.
 
 ### A0. Kurulum ve ortam testi (30 Kas – 1 Ara)
-- [ ] Davet kabul edildi, repo klonlandı (OneDrive dışında)
-- [ ] `scripts\setup_venv.ps1` çalıştı, `scripts\check_env.py` hepsi OK (GPU yeteneği ve bellek not edildi)
-- [ ] `pytest` geçiyor (45 test)
+- [x] Davet kabul edildi, repo klonlandı (OneDrive dışında) — Mac'te `~/DL_Project`, iCloud senkronu dışında
+- [x] `scripts\setup_venv.ps1` çalıştı, `scripts\check_env.py` hepsi OK (GPU yeteneği ve bellek not edildi) — Mac'te `scripts/setup_venv.sh`: MacBook Air M2, 16 GB, NVIDIA yok; PyTorch 2.15 MPS ile, önerilen bellek sınırı 11,8 GB
+- [x] `pytest` geçiyor (45 test) — 45 passed, GPU testi MPS'te
 
 ### A1. Veriyi yeniden üret (1–3 Ara)
 - [ ] 44 aylık İBB CSV'si ve hava verisi indi (`ftr.data.download_ibb`, `ftr.data.download_weather`)

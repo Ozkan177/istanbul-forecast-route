@@ -24,6 +24,8 @@ py -3.12 -m venv .venv
 .venv\Scripts\python -m pip install -e .
 .venv\Scripts\python scripts\check_env.py
 ```
+On macOS (Apple Silicon; PyTorch runs on the GPU through MPS, there is no CUDA) or Linux, after
+`brew install python@3.12 libomp` on macOS: `bash scripts/setup_venv.sh`, then use `.venv/bin/python`.
 
 ## Reproduce
 `scripts\run_all.ps1` rebuilds everything (add `-SkipDownload`, `-SkipTraining` or `-SkipAblations`
