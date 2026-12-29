@@ -2,105 +2,88 @@
 
 Slaytlar: https://claude.ai/artifact/Wqd5d9KEnbJjX62U8GS5TN
 
-Tek devir var: **slayt 1–3 Özkan, slayt 4–6 Muhammed İkbal.** Toplam yaklaşık 4 dk 20 sn.
-Metin 564 kelime. Hoca okumayı ve ezberi istemiyor: metni birkaç kez okuyup kapat, sonra
-slayttaki sayılara ve başlığa bakarak kendi cümlelerinle anlat.
+**Sayfa 1–3 Özkan, sayfa 4–6 Muhammed İkbal.** Tek devir var. Metin 201 kelime, yaklaşık 2 dakika.
+Hoca okumayı ve ezberi istemiyor: provada kalın hatırlatmaya bakıp kendi cümlelerinizle anlatın.
 
 ---
 
 ## ÖZKAN
 
-### Sayfa 1: Forecast, Then Route (15 sn)
+### Sayfa 1: Forecast, Then Route (10 sn)
 
-Hello everyone. I am Özkan, and this is Muhammed İkbal.
-Our project is called Forecast, Then Route.
-The question is simple: if we can forecast tomorrow's traffic in Istanbul, can we plan better routes?
+Hi, I am Özkan, and this is Muhammed İkbal.
+Our question is: if we forecast tomorrow's traffic, can we find better routes in Istanbul?
 
-*Hatırlatma: isimler, proje adı, soru*
+**İsimler → soru**
 
-### Sayfa 2: Tonight we plan tomorrow's trip (45 sn)
+### Sayfa 2: Tonight we plan tomorrow's trip (20 sn)
 
-Let me start with one real example.
-This is a trip in Istanbul on the second of January 2025. It is fourteen kilometres.
-The green route is planned with empty-road speeds. The planner thinks there is no traffic, and it says twenty-four minutes.
-But in the real traffic, this trip took forty-six minutes. We lost twelve minutes.
-The grey route is the best route on that day, and a forecast can find it.
-So in our project we measure two things. First, how wrong the forecast is. Second, how much time the route loses in the real traffic. We call this lost time "regret".
+Here is one real trip.
+The orange route ignores traffic. It promised twenty-four minutes, but it took forty-six.
+The purple route was twelve minutes faster.
+We call this lost time "regret".
 
-*Hatırlatma: yeşil rota 24 → 46 dakika, 12 dakika kayıp, gri en iyi rota, iki ölçü*
+**Turuncu 24 → 46 → mor 12 dakika daha hızlı → "regret"**
 
-### Sayfa 3: Open city data, six models, one router (50 sn)
+### Sayfa 3: Open city data, six models, one router (25 sn)
 
-Our data is open data from the Istanbul municipality.
-It gives the average speed of every area of the city, for every hour. We use forty-four months, up to January 2025, and 516 areas in the city centre.
-We also add weather and public holidays.
-Every night at midnight, the model looks at the last week and predicts all twenty-four hours of the next day.
-We test six models. The simplest one is the historical average. The two deep learning models are an LSTM and Graph WaveNet.
-Then our route planner uses each forecast, and we check every route with the real traffic of that day.
-Now Muhammed İkbal will show you the results.
+We use open traffic data from the Istanbul municipality: forty-four months, hour by hour. We add holidays and weather.
+The model predicts the next day, the router plans the trip, and we check it with the real traffic.
+Muhammed will show you the results.
 
-*Hatırlatma: İBB, 44 ay, 516 bölge, hava ve tatil, geçen hafta → yarın, altı model*
+**İBB, 44 ay → tatil ve hava → tahmin, rota, kontrol → sözü ver**
 
 ---
 
 ## MUHAMMED İKBAL
 
-### Sayfa 4: Learned models beat the simple average (45 sn)
+### Sayfa 4: Trained models beat the simple average (20 sn)
 
-Thank you. Here are the forecast results for January 2025.
-The number is the average error, in kilometres per hour.
-Empty-road speed is very bad: almost thirteen kilometres per hour wrong.
-The historical average is already good: 2.8.
-All learned models are better than the average, on almost every test day.
-LightGBM is the best, with 2.47. Our two deep models are very close, about 2.5, but they do not beat LightGBM.
-On the chart you can see they are better at almost every hour of the day.
+Thank you. This is the average error.
+The historical average is wrong by 2.8 kilometres per hour. Our trained models are better, about 2.5.
+LightGBM is the best, and our two deep models are very close.
 
-*Hatırlatma: hata km/saat, 13 / 2.8 / 2.5, LightGBM en iyi*
+**2.8 → 2.5 → en iyi LightGBM, derin modeller çok yakın**
 
-### Sayfa 5: Better forecasts, but the same routes (60 sn, ana bulgu)
+### Sayfa 5: Better forecasts, but the same routes (25 sn, ana bulgu)
 
-This is our main result.
-We planned one thousand random trips in January, and we checked every route with the real traffic.
-Better forecasts give a better arrival time: about fifteen seconds better per trip. This difference is real; we tested it.
-But the route itself almost does not change. The difference is less than one second, and it is not significant.
-Only big errors hurt the route. With empty-road speeds we lose thirty-eight seconds per trip.
-So a good forecast tells you when you will arrive. But even a simple forecast is enough to choose which road to take.
+This is our main result. We tested one thousand trips.
+Better forecasts make the arrival time better, by about fifteen seconds.
+But the route almost does not change.
+So a simple forecast is enough to choose the road.
 
-*Hatırlatma: 1.000 sefer, varış 15 sn daha iyi, rota aynı, sadece büyük hata bozuyor*
+**1.000 sefer → varış tahmini 15 sn daha iyi → rota aynı**
 
-### Sayfa 6: Holidays and weather help, the graph does not (45 sn)
+### Sayfa 6: Holidays and weather help, the graph does not (20 sn)
 
-Finally, we removed one input at a time and trained the model again.
-Without holiday data, New Year's Day goes very wrong: the error almost doubles.
-Without weather, the routes lose more time.
-And the graph between areas did not help: Graph WaveNet was even a little better without it.
-Our main limit is that we have only one test month, because the data ends in January 2025.
-The code and the paper are on GitHub.
-Thank you for listening. We are happy to answer your questions.
+Holidays matter: without them, the New Year error almost doubles.
+Weather helps too. The graph between areas did not help.
+Our limit is one test month.
+Thank you!
 
-*Hatırlatma: tatil, hava, graf işe yaramadı, tek test ayı, teşekkür*
+**Tatil → hava → graf işe yaramadı → tek test ayı → teşekkür**
 
 ---
 
-## Sorulursa: basit İngilizce cevaplar
+## Sorulursa: kısa cevaplar
 
 **Why did the graph not help?** (Graf neden işe yaramadı?)
-We are not sure, but we have an idea. Each area already sees its own last week, and the calendar tells it what kind of day tomorrow is. For the next day, the neighbours may not add new information.
+We are not sure. Maybe each area's own last week already tells enough about the next day.
 
-**Why is LightGBM better than the deep models?** (LightGBM neden daha iyi?)
-The daily pattern is very regular, so a simpler model can learn it well. The difference is small, less than 0.1 kilometres per hour. Also, we did not tune Graph WaveNet much.
+**Why is LightGBM better?** (LightGBM neden daha iyi?)
+Daily traffic is very regular, so a simpler model learns it well. The difference is small, less than 0.1. We also did not tune Graph WaveNet much.
 
 **Why don't the routes improve?** (Rotalar neden iyileşmiyor?)
-To choose a road, the forecast only needs to know which road is faster. Small errors usually do not change that order. Big errors do.
+The planner only needs to know which road is faster. Small errors do not change that. Big errors do: with empty-road speeds we lose thirty-eight seconds per trip.
 
-**How do you know the model does not see the future?** (Model gelecekten kopya çekiyor mu?)
-The speed input stops at midnight, and we have an automatic test for this. The test month was never used in training. One thing to know: we use the real weather of the next day, not a weather forecast.
+**Does the model see the future?** (Model gelecekten kopya çekiyor mu?)
+No. The speed input stops at midnight, and we test this automatically. But we use the real weather of the next day, not a weather forecast.
 
 **Why only one test month?** (Neden tek ay?)
-The published data ends in January 2025. We trained until November 2024, used December for validation, and January for the test.
+The open data ends in January 2025. We trained until November 2024 and used December for validation.
 
 **How long did the training take?** (Eğitim ne kadar sürdü?)
-On one RTX 5060, the LSTM took about three minutes and Graph WaveNet about fifty-two minutes.
+On one RTX 5060: three minutes for the LSTM, fifty-two minutes for Graph WaveNet.
 
 **Who did what?** (Kim ne yaptı?)
 Bunu hazır cümleyle değil, gerçekte ne yaptıysanız ona göre kendiniz cevaplayın.
