@@ -5,7 +5,7 @@
 - **A = Muhammed İkbal Ceyhan:** veri, baseline'lar, LSTM ve Graph WaveNet
 - **B = Özkan Damdelen:** hücre–yol eşleme, zamana bağlı A*, regret hattı, demo
 
-Teknik kurallar `CLAUDE.md` dosyasında, her faz için hazır promptlar `PROMPTS.md` dosyasında.
+Kurulum ve çalıştırma adımları `README.md` dosyasında, sonuçlar `docs/LOG.md` dosyasında.
 
 ## Takvim
 

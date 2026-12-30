@@ -1,9 +1,8 @@
 # Plan A: Muhammed İkbal için başlangıç ve görevler
 
 Bu dosya, repoyu kendi bilgisayarına klonlayıp A rolünü (veri, baseline'lar, LSTM ve
-Graph WaveNet) üstlenmen için hazırlandı. Kurallar `CLAUDE.md`'de, genel iş planı ve
-işaretli kutular `PLAN.md`'de, bütün sonuçlar `docs/LOG.md`'de. Claude Code'a yapıştıracağın
-promptlar `PROMPTS_A.md`'de.
+Graph WaveNet) üstlenmen için hazırlandı. Genel iş planı ve işaretli kutular `PLAN.md`'de,
+bütün sonuçlar `docs/LOG.md`'de.
 
 ## 1. Neredeyiz (30 Kasım 2026)
 
@@ -38,12 +37,10 @@ sunum ile makaleyi birlikte bitirmek.
    ```powershell
    git clone https://github.com/Ozkan177/istanbul-forecast-route.git D:\projeler\istanbul-forecast-route
    ```
-3. VS Code'da klasörü aç, Claude Code panelinde `PROMPTS_A.md`'deki **Prompt A0**'ı yapıştır.
-   Eksik programları (Git, Python 3.12, GitHub CLI) Claude önerir, sen onaylarsın.
+3. Eksik programları kur (Git, Python 3.12, GitHub CLI), sonra `README.md`'deki kurulum adımlarını izle.
 
-**Dikkat:** `CLAUDE.md`'deki "Machine" bölümü Özkan'ın bilgisayarını (RTX 5060, 8 GB)
-anlatıyor. Senin ekran kartın farklıysa Claude önce onu ölçmeli; batch boyutu, CUDA sürümü
-ve eğitim süresi tahminleri ona göre değişir. NVIDIA GPU yoksa DL eğitimini Colab'da yap ya
+**Dikkat:** Süreler Özkan'ın bilgisayarında (RTX 5060, 8 GB) ölçüldü. Ekran kartın farklıysa
+batch boyutu, CUDA sürümü ve eğitim süresi tahminleri değişir. NVIDIA GPU yoksa DL eğitimini Colab'da yap ya
 da Özkan'dan checkpoint iste.
 
 ## 3. Çalışma kuralları
@@ -56,7 +53,7 @@ da Özkan'dan checkpoint iste.
   PR'ın konusu sonuçsa commit'le; yoksa farkı PR açıklamasına yaz, dosyaları geri al
   (`git restore outputs/metrics`).
 - 30 dakikadan uzun koşulardan önce süre tahmini al ve kendin karar ver. Problem tanımını
-  (`CLAUDE.md`'deki "Problem definition") değiştirmeden önce Özkan'la konuş.
+  değiştirmeden önce Özkan'la konuş.
 - Commit mesajları İngilizce, sade; Claude imzası yok. `docs/LOG.md`'ye yazdığın satırlara
   "(A)" ekle.
 - Makaledeki sayılar elle yazılmaz: sonuç değişirse `python -m ftr.paper` çalıştır, sonra

@@ -22,7 +22,7 @@ sonuç dosyalarından geliyor.
 ## 2. Videoyu çekin
 
 1. Slaytlar: https://claude.ai/artifact/Wqd5d9KEnbJjX62U8GS5TN (6 sayfa). Metin: `docs/sunum_5dk.md`,
-   B bölümü ile D'deki iki paragraf, toplam yaklaşık 3 dk 35 sn.
+   demo ile yaklaşık 2 dk 35 sn.
 2. En kolayı Zoom, Google Meet ya da Teams: ikiniz girin, biriniz slaytları tam ekran paylaşsın,
    toplantıyı kaydedin. Kameralar açık olursa iyi olur ama şart değil.
 3. Son cümleyi videoya göre söyleyin: "Thank you for watching."
