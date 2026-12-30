@@ -11,6 +11,7 @@ Slaytlar: https://claude.ai/artifact/Wqd5d9KEnbJjX62U8GS5TN
 | B. Doğal metin | Konuşur gibi anlatım | yaklaşık 3 dk 5 sn |
 | C. Kart | Sunumda elde tutmak için, sadece anahtar kelimeler | – |
 | D. Baştan sona ne yaptık, ne işe yaradı | Metne eklenebilir, "projeyi özetle" sorusuna da cevap | B ile birlikte toplam yaklaşık 3 dk 35 sn |
+| E. Demo | Sayfa 3 ile 4 arasında, Özkan gösterir | yaklaşık 35 sn; B + D + E toplam yaklaşık 4 dk 10 sn |
 
 **Öneri:** Provada B'yi okuyun, sunumda sadece C'ye bakın. Cümleler her seferinde biraz farklı çıksın;
 ezber havasını asıl bu bozar. Takılırsanız slayttaki sayıyı elinizle gösterip onu okuyun.
@@ -155,6 +156,31 @@ We also learned something practical: to choose the road, you don't need a comple
 | 7. Rota | Saate göre değişen hızla en kısa süreli yolu bulan A\* yazdık | Tahmin, rota ve varış saatine dönüştü |
 | 8. Test | 1.000 seferi günün gerçek trafiğiyle karşılaştırdık | Varış tahmini iyileşti, rota seçimi belirgin değişmedi |
 | 9. Çıkarma deneyi | Tatil, hava ve grafı tek tek çıkardık | Tatil ve hava işe yarıyor, graf yaramıyor |
+
+---
+
+## E. Demo (sayfa 3'ten sonra, Özkan)
+
+Sayfa 3'ün son cümlesini ("Muhammed will continue...") demodan sonra söyleyin. Böylece devir yine tek kalır.
+
+**Hazırlık**
+
+1. Chrome'da iki sekme açın: slaytlar ve `outputs/figures/demo.html`. Demo için internet gerekli.
+2. Demo sekmesinde yazılar okunsun diye Ctrl ve + ile yakınlaştırın (%150).
+3. "Bakırköy → Levent" ve "12:00" seçili kalsın.
+4. Zoom'da sekme değil **tüm ekranı** paylaşın, yoksa geçince demo görünmez. Bildirimleri kapatın.
+5. Geçiş: tam ekrandan Esc ile çıkın, Ctrl+Tab ile demoya geçin, bitince Ctrl+Tab ile dönüp sayfa 4'ü açın.
+
+**Söylemek için**
+
+Now a short demo. This is a trip from Bakırköy to Levent, on the ninth of January. The forecast was made one day before.
+*(yeşil "Graph WaveNet" satırını göster)* If we leave at noon, our model says 33 minutes. In the real traffic it also takes 33.
+*(kalkışı 18:00 yap)* Now I change it to six in the evening. The model says 51 minutes, and it really takes 52.
+So the same trip takes almost 20 minutes longer, and we could see this one day before.
+Okay, Muhammed will continue with the results.
+
+**Sorulursa:** Saat 18:00'de tarihsel ortalamanın rotası 49 dakika, yani 3 dakika daha iyi. Bunu saklamayın, ana
+bulguyla uyumlu: "Yes, here the simple average found a better route. This is also our main result."
 
 ---
 
