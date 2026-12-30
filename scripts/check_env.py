@@ -29,6 +29,22 @@ def bad(label: str, value: str) -> None:
     problems.append(label)
 
 
+def check_mps(torch) -> None:  # noqa: ANN001
+    """Apple Silicon has no CUDA: PyTorch uses the GPU through Metal (MPS)."""
+    ok("torch", f"{torch.__version__} (macOS, MPS)")
+    if not torch.backends.mps.is_available():
+        bad("mps", "torch.backends.mps.is_available() = False")
+        return
+    chip = subprocess.run(["sysctl", "-n", "machdep.cpu.brand_string"],
+                          capture_output=True, text=True).stdout.strip() or platform.machine()
+    rec = getattr(torch.mps, "recommended_max_memory", lambda: 0)() / 1024**3
+    ok("gpu", f"{chip} (MPS), onerilen bellek siniri {rec:.1f} GB")
+    x = torch.randn(2048, 2048, device="mps")
+    y = (x @ x).sum().item()
+    torch.mps.synchronize()
+    ok("gpu matmul (mps)", f"calisti ({y:.1f})")
+
+
 def main() -> int:
     print("Python ve sistem")
     v = sys.version_info
@@ -47,6 +63,8 @@ def main() -> int:
             capture_output=True, text=True,
         ).stdout.strip()
         ok("nvidia-smi", q)
+    elif sys.platform == "darwin":
+        ok("nvidia-smi", "macOS: gerekmiyor (Apple GPU, MPS)")
     else:
         bad("nvidia-smi", "bulunamadi: NVIDIA surucusunu kur")
 
@@ -62,22 +80,25 @@ def main() -> int:
     try:
         import torch
 
-        ok("torch", f"{torch.__version__} (CUDA build {torch.version.cuda})")
-        if not torch.cuda.is_available():
-            bad("cuda", "torch.cuda.is_available() = False (CPU surumu kurulmus olabilir)")
+        if sys.platform == "darwin":
+            check_mps(torch)
         else:
-            name = torch.cuda.get_device_name(0)
-            cap = torch.cuda.get_device_capability(0)
-            mem = torch.cuda.get_device_properties(0).total_memory / 1024**3
-            ok("gpu", f"{name}, capability {cap[0]}.{cap[1]}, {mem:.1f} GB")
-            arch = torch.cuda.get_arch_list()
-            if cap >= (12, 0) and not any(a.startswith("sm_12") for a in arch):
-                bad("arch", f"bu torch surumu sm_120 icermiyor: {arch}. CUDA 12.8+ surumunu kur")
-            x = torch.randn(2048, 2048, device="cuda")
-            with torch.autocast("cuda", dtype=torch.bfloat16):
-                y = (x @ x).float().sum().item()
-            torch.cuda.synchronize()
-            ok("gpu matmul + amp", f"calisti ({y:.1f})")
+            ok("torch", f"{torch.__version__} (CUDA build {torch.version.cuda})")
+            if not torch.cuda.is_available():
+                bad("cuda", "torch.cuda.is_available() = False (CPU surumu kurulmus olabilir)")
+            else:
+                name = torch.cuda.get_device_name(0)
+                cap = torch.cuda.get_device_capability(0)
+                mem = torch.cuda.get_device_properties(0).total_memory / 1024**3
+                ok("gpu", f"{name}, capability {cap[0]}.{cap[1]}, {mem:.1f} GB")
+                arch = torch.cuda.get_arch_list()
+                if cap >= (12, 0) and not any(a.startswith("sm_12") for a in arch):
+                    bad("arch", f"bu torch surumu sm_120 icermiyor: {arch}. CUDA 12.8+ surumunu kur")
+                x = torch.randn(2048, 2048, device="cuda")
+                with torch.autocast("cuda", dtype=torch.bfloat16):
+                    y = (x @ x).float().sum().item()
+                torch.cuda.synchronize()
+                ok("gpu matmul + amp", f"calisti ({y:.1f})")
     except ImportError:
         bad("torch", "kurulu degil")
     except Exception as exc:  # noqa: BLE001
