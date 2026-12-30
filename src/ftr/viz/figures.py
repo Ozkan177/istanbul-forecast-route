@@ -7,6 +7,7 @@ Writes PNG (300 dpi) and PDF to outputs/figures/:
   speed_profiles     region-mean observed vs predicted speed for a test weekday and 1 Jan
   regret_cdf         distribution of routing regret per method (regret_queries.csv)
   forecast_vs_regret test MAE against mean routing regret, one dot per method
+  eta_regret_ci      change in ETA error and regret against the historical average, with 95% CIs
 """
 from __future__ import annotations
 
@@ -31,8 +32,7 @@ def load_pred(out: Path, model: str, split: str = "test") -> tuple[np.ndarray, n
 def mae_by_hour(t, out: Path, models: list[str]) -> None:
     import matplotlib.pyplot as plt
 
-    fig, ax = plt.subplots(figsize=(6.4, 3.2))
-    last = {}
+    fig, ax = plt.subplots(figsize=(3.5, 2.15))  # one IEEE column, so font sizes are true
     for m in models:
         pred, idx = load_pred(out, m)
         j = target_index(idx)
@@ -41,12 +41,11 @@ def mae_by_hour(t, out: Path, models: list[str]) -> None:
         err = np.where(mask, np.abs(pred - y), np.nan)
         hour = t.times.hour.to_numpy()[j]
         mae = [np.nanmean(err[hour == h]) for h in range(24)]
-        ax.plot(range(24), mae, color=style.colour(m), label=style.label(m))
-        last[m] = mae[-1]
-    ax.set(xlabel="Hour of target day", ylabel="MAE (km/h)", title="Test MAE by hour of day (January 2025)",
-           xticks=range(0, 24, 3), xlim=(0, 23))
-    ax.set_ylim(bottom=0)
-    ax.legend(loc="lower center", ncols=min(len(models), 4))  # the band below the curves is empty
+        ax.plot(range(24), mae, color=style.colour(m), label=style.label(m), lw=1.4)
+    ax.set(xlabel="Hour of the target day", ylabel="Test MAE (km/h)", xticks=range(0, 24, 3), xlim=(0, 23),
+           ylim=(1.8, 3.6), yticks=[2.0, 2.5, 3.0, 3.5])
+    ax.legend(loc="upper center", bbox_to_anchor=(0.46, -0.24), ncols=4, handlelength=1.2,
+              columnspacing=1.0, handletextpad=0.4)
     style.save(fig, out / "figures" / "mae_by_hour")
 
 
@@ -104,10 +103,13 @@ def forecast_vs_regret(out: Path, methods: list[str]) -> None:
     panels = [("Test forecast MAE (km/h)", fc, [2.5, 3, 4, 6, 10, 15]),
               ("Mean ETA error (s)", rg["mean_eta_err_s"], [50, 100, 200, 500]),
               ("Mean routing regret (s)", rg["mean_regret_s"], [5, 10, 20, 40])]
-    fig, axes = plt.subplots(1, 3, figsize=(10, 2.9), sharey=True)
+    fig, axes = plt.subplots(1, 3, figsize=(7.16, 1.75), sharey=True)  # both IEEE columns
     for ax, (title, ser, ticks) in zip(axes, panels):
         for k, m in enumerate(ms):
-            ax.plot([ser[m]], [k], "o", ms=8, color=style.colour(m), mec="white", mew=2)
+            ax.plot([ser[m]], [k], "o", ms=7, color=style.colour(m), mec="white", mew=1)
+            ax.annotate(f"{ser[m]:.2f}" if title.endswith("(km/h)") else f"{ser[m]:.1f}" if ser[m] < 50 else f"{ser[m]:.0f}",
+                        (ser[m], k), xytext=(-6, 0) if k == 0 else (6, 0), textcoords="offset points", va="center",
+                        ha="right" if k == 0 else "left", fontsize=7.5, color=style.INK_2)
         ax.set_xscale("log")
         ax.xaxis.set_major_locator(FixedLocator(ticks))
         ax.xaxis.set_minor_locator(NullLocator())
@@ -123,6 +125,33 @@ def forecast_vs_regret(out: Path, methods: list[str]) -> None:
     style.save(fig, out / "figures" / "forecast_vs_regret")
 
 
+def eta_regret_ci(out: Path, methods: tuple[str, ...] = ("gwnet", "lstm", "lgbm")) -> None:
+    """Change in ETA error and regret against the historical average, with 95% intervals.
+
+    Both panels share one scale in seconds: the point is how much smaller the regret change is.
+    """
+    import matplotlib.pyplot as plt
+
+    ci = pd.read_csv(out / "metrics" / "paired_ci.csv")
+    fig, axes = plt.subplots(1, 2, figsize=(3.5, 1.25), sharex=True, sharey=True)
+    for ax, key, title in zip(axes, ("ETA error", "regret"), ("ETA error", "Routing regret")):
+        d = ci[ci.metric.str.startswith(key)].set_index("model")
+        ax.axvline(0, color=style.INK_2, lw=0.8, zorder=1)
+        for k, m in enumerate(methods):
+            r = d.loc[m]
+            ax.plot([r.ci_low, r.ci_high], [k, k], color=style.colour(m), lw=1.8, zorder=2)
+            ax.plot([r.mean_diff], [k], "o", ms=5, color=style.colour(m), mec="white", mew=0.8, zorder=3)
+            ax.annotate(f"{r.mean_diff:.1f}".replace("-", "\u2212"), (r.ci_low, k), xytext=(-3, 0),
+                        textcoords="offset points", ha="right", va="center", fontsize=7.5, color=style.INK)
+        ax.set_title(title, fontsize=8.5, pad=3)
+        ax.grid(axis="y", visible=False)
+        ax.set_xlabel("change (s per trip)", fontsize=8, labelpad=2)
+    axes[0].set(xlim=(-34, 5), xticks=[-20, -10, 0], ylim=(-0.5, len(methods) - 0.5))
+    axes[0].set_yticks(range(len(methods)), [style.label(m) for m in methods])
+    fig.tight_layout(pad=0.2, w_pad=0.8)
+    style.save(fig, out / "figures" / "eta_regret_ci")
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--config", default="configs/default.yaml")
@@ -136,6 +165,8 @@ def main(argv: list[str] | None = None) -> int:
     models = [m for m in args.models if (out / "preds" / f"{m}_test.npz").exists()]
     mae_by_hour(t, out, models)
     speed_profiles(t, out, models)
+    if (out / "metrics" / "paired_ci.csv").exists():
+        eta_regret_ci(out)
     if (out / "metrics" / "regret_queries.csv").exists():
         regret_cdf(out, args.routing)
     if (out / "metrics" / "forecast_all.csv").exists() and (out / "metrics" / "regret.csv").exists():

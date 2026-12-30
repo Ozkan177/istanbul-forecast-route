@@ -87,6 +87,9 @@ def main(argv: list[str] | None = None) -> int:
     return 0
 
 
+METHOD_ROUTE = "#257de0"  # colour of the best route on the printed map
+
+
 def static_map(net, routes: dict, q, dep, path_noext) -> None:
     """PNG/PDF version for slides and the paper: grey road network, one line per route."""
     import matplotlib.pyplot as plt
@@ -102,32 +105,35 @@ def static_map(net, routes: dict, q, dep, path_noext) -> None:
     box = (lon0 - pad_lon, lon1 + pad_lon, lat0 - pad_lat, lat1 + pad_lat)
     inside = ((net.lon[net.src] >= box[0]) & (net.lon[net.src] <= box[1])
               & (net.lat[net.src] >= box[2]) & (net.lat[net.src] <= box[3]))
-    fig, ax = plt.subplots(figsize=(6.4, 5.2))
-    ax.add_collection(LineCollection([net.geoms[e] for e in np.flatnonzero(inside)], colors="#d9d9d9",
-                                     linewidths=0.4, zorder=1))
-    oracle_real = routes["oracle"][2]
+    fig, ax = plt.subplots(figsize=(3.5, 2.6))  # one IEEE column
+    ax.add_collection(LineCollection([net.geoms[e] for e in np.flatnonzero(inside)], colors="#d3d3d3",
+                                     linewidths=0.3, zorder=1, rasterized=True))  # keeps the PDF small
+    best, _, oracle_real = routes["oracle"]
+    same = [n for n, (p, _, _) in routes.items() if n != "oracle" and p == best]
     for name, (path, planned, real_s) in routes.items():
-        if not path:
+        if not path or name in same:  # identical lines would hide each other: named in the oracle label
             continue
         line = np.concatenate([net.geoms[e] for e in path])
-        lw, alpha = (7, 0.35) if name == "oracle" else (2.2, 1.0)
-        extra = "" if name == "oracle" else f", +{(real_s - oracle_real) / 60:.1f} min"
-        if name != "oracle" and path == routes["oracle"][0]:
-            extra += " (same route as oracle)"  # identical lines hide each other on the map
-        ax.plot(line[:, 0], line[:, 1], color=style.colour(name), lw=lw, alpha=alpha, zorder=3,
-                solid_capstyle="round",
-                label=f"{style.label(name)}: planned {planned / 60:.1f}, real {real_s / 60:.1f} min{extra}")
-    for node, mk in ((q.src, "Start"), (q.dst, "Destination")):
-        ax.plot(net.lon[node], net.lat[node], "o", ms=9, color=style.INK, mec="white", mew=2, zorder=5)
-        ax.annotate(mk, (net.lon[node], net.lat[node]), xytext=(8, 6), textcoords="offset points",
-                    fontsize=8, color=style.INK, zorder=6)
-    ax.set(xlim=box[:2], ylim=box[2:], xticks=[], yticks=[],
-           title=f"{dep:%a %d %b %Y, %H:%M} departure, {q.km:.1f} km straight line")
+        if name == "oracle":
+            names = ", ".join([style.label("oracle")] + [style.label(n) for n in same])
+            text = f"{names}: {real_s / 60:.1f} min"
+            colour = METHOD_ROUTE
+        else:
+            text = f"{style.label(name)}: planned {planned / 60:.1f} min, real {real_s / 60:.1f} min"
+            colour = style.colour(name)
+        ax.plot(line[:, 0], line[:, 1], color=colour, lw=2.0, zorder=3, solid_capstyle="round", label=text)
+    for node, mk, off in ((q.src, "Start", (7, 5)), (q.dst, "Destination", (-5, 8))):
+        ax.plot(net.lon[node], net.lat[node], "o", ms=6, color=style.INK, mec="white", mew=1.2, zorder=5)
+        ax.annotate(mk, (net.lon[node], net.lat[node]), xytext=off, textcoords="offset points",
+                    ha="left" if off[0] > 0 else "right", fontsize=8, color=style.INK, zorder=6)
+    ax.set(xlim=box[:2], ylim=box[2:], xticks=[], yticks=[])
     ax.set_aspect(1 / np.cos(np.radians((box[2] + box[3]) / 2)))
     ax.grid(False)
     for s in ax.spines.values():
         s.set_visible(False)
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.02), ncols=1, fontsize=8)
+    ax.text(1.0, 0.0, "\u00a9 OpenStreetMap contributors", transform=ax.transAxes, ha="right", va="bottom",
+            fontsize=6, color=style.INK_2)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, 0.0), ncols=1, fontsize=7.5, handlelength=1.4)
     style.save(fig, path_noext)
 
 

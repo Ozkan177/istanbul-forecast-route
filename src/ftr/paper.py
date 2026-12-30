@@ -19,7 +19,7 @@ from ftr.config import REPO_ROOT, load_config
 
 PAPER = REPO_ROOT / "paper"
 GEN = PAPER / "generated"
-FIGS = ["method_schema", "forecast_vs_regret", "route_example", "mae_by_hour", "speed_profiles"]
+FIGS = ["method_schema", "eta_regret_ci", "route_example", "mae_by_hour"]
 NAMES = {"freeflow": "Free flow", "snaive": "Seasonal naive", "histavg": "Historical average",
          "lgbm": "LightGBM", "lstm": "LSTM", "gwnet": "Graph WaveNet"}
 KEYS = {"freeflow": "ff", "snaive": "sn", "histavg": "ha", "lgbm": "lgbm", "lstm": "lstm", "gwnet": "gwnet"}
@@ -128,15 +128,38 @@ def main() -> int:
         "Forecast & Regret & p90 & Zero\\,\\% & ETA err. & 1 Jan \\\\\n\\midrule\n"
         + "\n".join(rows[:3]) + "\n\\midrule\n" + "\n".join(rows[3:]) + "\n\\bottomrule\n\\end{tabular}\n", "utf-8")
 
+    # how often a learned model changes the route of the historical average, and the sign of the
+    # ETA error (planned minus real time; negative = the plan was too optimistic)
+    rq = pd.read_csv(M / "regret_queries.csv")
+    real = rq.pivot(index="query", columns="method", values="real_s")
+    planned = rq.pivot(index="query", columns="method", values="planned_s")
+    learned = ("lgbm", "lstm", "gwnet")
+    same = {m: 100 * float(((real[m] - real["histavg"]).abs() < 0.5).mean()) for m in learned}
+    add("SameTimeLo", f(min(same.values()), 0))
+    add("SameTimeHi", f(max(same.values()), 0))
+    for m in learned:
+        d = real[m] - real["histavg"]
+        add(f"RouteBetter{KEYS[m]}", f"{int((d < -0.5).sum())}")
+        add(f"RouteWorse{KEYS[m]}", f"{int((d > 0.5).sum())}")
+    for m in ORDER:
+        add(f"OracleRoute{KEYS[m]}", f(100 * rg.loc[m, "same_route_share"], 0))
+        bias = (planned[m] - real[m]).mean()
+        add(f"ETAbias{KEYS[m]}", f"${f(bias, 0)}$")
+        add(f"ETAbias{KEYS[m]}abs", f(abs(bias), 0))
+
     # ---- paired CIs
     ci = pd.read_csv(M / "paired_ci.csv")
     for _, row in ci.iterrows():
         kind = "MAE" if row.metric.startswith("test MAE") else ("RG" if row.metric.startswith("regret") else "ETA")
         k = KEYS[row.model]
-        nd = 2 if kind == "MAE" else 1
+        nd = 1 if kind == "ETA" else 2
         add(f"CI{kind}{k}", f"${f(row.mean_diff, nd)}$ $[{f(row.ci_low, nd)}, {f(row.ci_high, nd)}]$")
         if kind == "MAE":
             add(f"Better{k}", f(100 * row.better_share, 0))
+
+    gain = -ci[ci.metric.str.startswith("ETA") & ci.model.isin(learned)].mean_diff
+    add("ETAgainLo", f(gain.min(), 0))
+    add("ETAgainHi", f(gain.max(), 0))
 
     # ---- ablations
     ab = pd.read_csv(M / "ablations.csv")
@@ -172,9 +195,19 @@ def main() -> int:
         for _, row in df.iterrows():
             kind = "MAE" if row.metric.startswith("test MAE") else ("RG" if row.metric.startswith("regret") else "ETA")
             name = {"lstm_noholiday": "NoHol", "lstm_noweather": "NoWea", "gwnet_nograph": "NoGraph"}[row.model]
-            nd = 2 if kind == "MAE" else 1
+            nd = 1 if kind == "ETA" else 2
             add(f"AbCI{kind}{name}{tag}", f"$+{f(row.mean_diff, nd)}$ $[{f(row.ci_low, nd)}, {f(row.ci_high, nd)}]$"
                 if row.mean_diff > 0 else f"${f(row.mean_diff, nd)}$ $[{f(row.ci_low, nd)}, {f(row.ci_high, nd)}]$")
+
+    # the holiday effect on regret: how much of it comes from 1 January alone
+    aq = pd.read_csv(M / "regret_ablation_lstm_queries.csv")
+    ar = aq.pivot(index="query", columns="method", values="regret_s")
+    jan = aq.drop_duplicates("query").set_index("query")["day"].loc[ar.index] == "2025-01-01"
+    d = ar["lstm_noholiday"] - ar["lstm"]
+    add("NoHolJanTrips", f"{int(jan.sum())}")
+    add("NoHolJanRG", f(d[jan].mean(), 0))
+    add("NoHolRestRG", f(d[~jan].mean(), 1))
+    add("NoHolJanShare", f(100 * d[jan].sum() / d.sum(), 0))
 
     sw = pd.read_csv(M / "sweep_lstm.csv")
     add("SweepTestLo", f(sw.test_mae.min()))

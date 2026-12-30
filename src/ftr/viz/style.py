@@ -40,7 +40,8 @@ SEQ = LinearSegmentedColormap.from_list(
 
 def apply() -> None:
     plt.rcParams.update({
-        "font.family": "sans-serif", "font.size": 9, "axes.titlesize": 10, "axes.labelsize": 9,
+        # STIX ships with matplotlib and matches the Times text of the IEEE paper
+        "font.family": "STIXGeneral", "mathtext.fontset": "stix", "font.size": 9, "axes.titlesize": 10, "axes.labelsize": 9,
         "axes.edgecolor": AXIS, "axes.linewidth": 0.8, "axes.labelcolor": INK_2,
         "axes.titlecolor": INK, "axes.spines.top": False, "axes.spines.right": False,
         "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.8, "grid.linestyle": "-",

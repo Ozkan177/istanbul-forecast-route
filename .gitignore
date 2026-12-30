@@ -33,3 +33,6 @@ BENIOKU.md
 # timing and trial runs (kept locally, not results)
 outputs/metrics/*timing*.csv
 outputs/metrics/*trial*.csv
+
+# final PDF, written by scripts/make_submission.py
+submission/
