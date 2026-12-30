@@ -19,7 +19,7 @@ sunum ile makaleyi birlikte bitirmek.
 | 3 Rota hattı | ✅ | OSM ağı 60.518 düğüm / 152.140 kenar, TD-A*, 1.000 seferlik regret 4–7 dk'da |
 | 4 DL modelleri | ✅ | LSTM 2,53 (3 dk eğitim), Graph WaveNet 2,55 (52 dk); ikisi de tarihsel ortalamayı anlamlı biçimde geçiyor, LightGBM'i geçemiyor |
 | 5 Deneyler | ✅ | Regret: LightGBM 5,9 s, LSTM 6,0, GWNet 6,2, tarihsel ort. 6,6, serbest akış 38,5 s |
-| 6 Sunum | 🟡 | Anlatım planı ve figürler hazır (`docs/sunum_plani.md`); slaytlar ve ekran kaydı yapılacak |
+| 6 Sunum | 🟡 | Anlatım planı ve figürler hazır; slaytlar ve ekran kaydı yapılacak |
 | 7 Makale | 🟡 | 4 sayfalık taslak (repoda değil, Özkan gönderir); ikimizin okuyup onaylaması gerekiyor |
 
 **Ana bulgular** (makalenin hikâyesi):
@@ -88,7 +88,7 @@ Tarihler sunuma (18–21 Aralık) göre önerilen sıradır.
 - [ ] Sunumda sorulabilecek sorulara cevabın var: sızıntı nasıl engelleniyor, tarihsel ortalama önceliği neden, graf neden yardım etmedi
 
 ### A5. Sunum (10–17 Ara)
-- [ ] `docs/sunum_plani.md`'deki slayt 1–3 (problem, veri, yöntem) hazır
+- [ ] Slayt 1–3 (problem, veri, yöntem) hazır
 - [ ] Özkan'la prova (8–10 dk)
 
 ### A6. Makale (final sonrası)

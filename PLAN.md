@@ -111,8 +111,8 @@ Faz 2–3 ve Faz 3–4 paralel yürür. Faz 3'ün ilk iş günü sadece OSM ağ�
 
 ## Faz 6: Sunum (18–21 Aralık)
 
-- [ ] 6–8 slayt: problem, veri, yöntem (şema), baseline'lara karşı sonuçlar, regret, demo, kalan işler (7 slaytlık anlatım planı, figürleri ve yöntem şeması hazır: `docs/sunum_plani.md`; slaytların kendisi yapılacak)
-- [ ] Canlı demo yedeği olarak ekran kaydı (adımlar `docs/sunum_plani.md`'de; kaydı sunum bilgisayarında alınacak)
+- [ ] 6–8 slayt: problem, veri, yöntem (şema), baseline'lara karşı sonuçlar, regret, demo, kalan işler (7 slaytlık anlatım planı, figürleri ve yöntem şeması hazır; slaytların kendisi yapılacak)
+- [ ] Canlı demo yedeği olarak ekran kaydı (sunum bilgisayarında alınacak)
 
 ## Faz 7: Makale ve kod (final sonrası)
 
@@ -122,7 +122,7 @@ Hocanın istediği bölümler: Abstract, Introduction (katkılar listesi), Relat
 - [x] 4 sayfa (Tectonic ile derlendi: 4 sayfa, taşma yok)
 - [x] Repo linki; README'de veriyi indirme ve sonuçları üretme adımları
 - [x] Teslim kurallarına (29 Aralık 2026) göre makale güncellendi: abstract'ın ilk cümlesinde video linki yeri, `hyperref`, 4 sayfa, dosya adı `scripts/make_submission.py` ile
-- [ ] En fazla 5 dakikalık video YouTube'da (Public ya da Unlisted), linki makalede (`docs/teslim_rehberi.md`)
+- [ ] En fazla 5 dakikalık video YouTube'da (Public ya da Unlisted), linki makalede
 - [ ] Repo public
 - [ ] İkimiz de makaleyi okuyup onayladık
 - [ ] `make_submission.py` "READY" dedi, PDF yüklendi
