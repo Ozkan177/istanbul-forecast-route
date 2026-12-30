@@ -62,7 +62,7 @@ def main(argv: list[str] | None = None) -> int:
     nodes = {p: nearest_node(ctx, *ll) for p, ll in PLACES.items()}
 
     fmap = road_map(cfg, ctx.net, [41.035, 28.95], 12)
-    layers, summary = {}, []
+    layers, summary, notes = {}, [], {}
     for a, b in PAIRS:
         for h in HOURS:
             key = f"{a}|{b}|{h}"
@@ -73,15 +73,21 @@ def main(argv: list[str] | None = None) -> int:
             for m, sp in tables.items():
                 planned, path = td_astar(ctx.g, sp, nodes[a], nodes[b], t0)
                 routes[m] = (path, planned - t0, retime(ctx.g, real, path, t0) - t0)
-            for name in ["oracle", *methods]:  # oracle first, drawn underneath
+            same = [name for name in methods if routes[name][0] == o_path]
+            note = ("All three methods chose the same route." if len(same) == 2 else
+                    f"Only {label(same[0])} chose the best route." if same else
+                    "Neither forecast chose the best route.")
+            # widest line first, so that routes on the same road stay visible as stripes
+            for name, width in zip(["oracle", *methods], (15, 9, 3)):
                 path, planned, real_s = routes[name]
                 pts = [(float(p[1]), float(p[0])) for e in path for p in ctx.net.geoms[e]]
                 txt = (f"{label(name)}: planned {planned / 60:.1f} min, real {real_s / 60:.1f} min"
                        + ("" if name == "oracle" else f" (+{(real_s - routes['oracle'][2]) / 60:.1f} min vs oracle)"))
-                folium.PolyLine(pts, color=METHOD_COLOURS.get(name, "#666666"), weight=8 if name == "oracle" else 4,
-                                opacity=0.55 if name == "oracle" else 0.9, tooltip=txt).add_to(fg)
+                folium.PolyLine(pts, color=METHOD_COLOURS.get(name, "#666666"), weight=width,
+                                opacity=1, tooltip=txt).add_to(fg)
                 summary.append({"pair": f"{a} -> {b}", "hour": h, "method": name,
                                 "planned_min": planned / 60, "real_min": real_s / 60})
+            notes[key] = note
             folium.Marker(PLACES[a], tooltip=folium.Tooltip(a, permanent=True, direction="right"), icon=folium.Icon(color="green")).add_to(fg)
             folium.Marker(PLACES[b], tooltip=folium.Tooltip(b, permanent=True, direction="right"), icon=folium.Icon(color="red")).add_to(fg)
             fg.add_to(fmap)
@@ -109,6 +115,7 @@ def main(argv: list[str] | None = None) -> int:
 (function() {{
   var layers = {json.dumps(layers)};
   var times = {json.dumps(summary)};
+  var notes = {json.dumps(notes)};
   var names = {json.dumps({m: label(m) for m in ['oracle', *methods]})};
   function show() {{
     var map = {map_name};
@@ -119,7 +126,8 @@ def main(argv: list[str] | None = None) -> int:
     var parts = key.split('|'), rows = times.filter(function(r) {{
       return r.pair === parts[0] + ' -> ' + parts[1] && r.hour === +parts[2]; }});
     document.getElementById('ftr-times').innerHTML = rows.map(function(r) {{
-      return names[r.method] + ': planned ' + r.planned_min.toFixed(1) + ' min, real ' + r.real_min.toFixed(1) + ' min'; }}).join('<br>');
+      return names[r.method] + ': planned ' + r.planned_min.toFixed(1) + ' min, real ' + r.real_min.toFixed(1) + ' min'; }}).join('<br>')
+      + '<div style="margin-top:6px;font-weight:600">' + notes[key] + '</div>';
     var side = document.getElementById('ftr-panel').offsetWidth;  // keep the route clear of the panel
     map.fitBounds(layer.getBounds(), {{paddingTopLeft: [40, 50], paddingBottomRight: [side + 40, 40]}});
   }}
