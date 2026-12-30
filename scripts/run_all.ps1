@@ -2,10 +2,10 @@
 # Run from the repo root:  powershell -ExecutionPolicy Bypass -File scripts\run_all.ps1
 # Options:
 #   -SkipDownload   reuse data/raw (the IBB CSVs are ~5 GB)
-#   -SkipTraining   reuse outputs/preds and checkpoints of the deep models (GWNet takes hours)
+#   -SkipTraining   reuse outputs/preds and checkpoints of the deep models (GWNet takes about an hour)
 #   -SkipAblations  main results only
 # Approximate times on Ryzen 5 7500F + RTX 5060: download 5-20 min, build 10 min,
-# baselines 4 min, LSTM 3 min, Graph WaveNet 1.5-3 h, regret 5 min per run, ablations: see LOG.md.
+# baselines 4 min, LSTM 3 min, Graph WaveNet 50-60 min, regret 5 min per run, ablations: see LOG.md.
 
 param(
     [switch]$SkipDownload,

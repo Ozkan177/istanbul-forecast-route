@@ -121,7 +121,11 @@ Hocanın istediği bölümler: Abstract, Introduction (katkılar listesi), Relat
 - [x] IEEE konferans şablonu (LaTeX), şablon örnek metinleri tamamen silinmiş (`paper/main.tex`, IEEEtran sınıfıyla sıfırdan yazıldı; sayılar `python -m ftr.paper` ile CSV'lerden)
 - [x] 4 sayfa (Tectonic ile derlendi: 4 sayfa, taşma yok)
 - [x] Repo linki; README'de veriyi indirme ve sonuçları üretme adımları
-- [ ] Hocanın kontrol listesi tamamlandı (4 sayfa, LaTeX, şablon metni yok, kodla yeniden üretim tamam; repo private: hocaya erişim verilmeli ya da public yapılmalı; ekip metni okuyup onaylamalı)
+- [x] Teslim kurallarına (29 Aralık 2026) göre makale güncellendi: abstract'ın ilk cümlesinde video linki yeri, `hyperref`, 4 sayfa, dosya adı `scripts/make_submission.py` ile
+- [ ] En fazla 5 dakikalık video YouTube'da (Public ya da Unlisted), linki makalede (`docs/teslim_rehberi.md`)
+- [ ] Repo public
+- [ ] İkimiz de makaleyi okuyup onayladık
+- [ ] `make_submission.py` "READY" dedi, PDF yüklendi
 
 ## Bilinen riskler
 

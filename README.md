@@ -10,10 +10,24 @@ IBB Hourly Traffic Density open data, map them onto the OpenStreetMap road netwo
 time-dependent routes. Forecasters are compared by forecast error and by routing regret
 against the traffic that actually happened.
 
+## Results (test month: January 2025)
+
+| Forecast | MAE (km/h) | ETA error (s) | Mean regret (s) |
+|---|---|---|---|
+| Free flow | 12.78 | 552 | 38.5 |
+| Seasonal naive | 3.41 | 88 | 11.6 |
+| Historical average | 2.81 | 72 | 6.6 |
+| LightGBM | **2.47** | **56** | **5.9** |
+| LSTM | 2.53 | 58 | 6.0 |
+| Graph WaveNet | 2.55 | 59 | 6.2 |
+
+The learned models reduce the forecast error and the arrival time error. Their routes are not
+significantly better than those of the historical average. The paper is `paper/main.pdf`.
+
 ## Data
 - IBB Hourly Traffic Density (data.ibb.gov.tr), IBB Open Data License
 - Open-Meteo historical weather (ERA5), CC BY 4.0
-- OpenStreetMap road network (ODbL), via OSMnx
+- OpenStreetMap road network, © OpenStreetMap contributors (ODbL), via OSMnx
 
 ## Setup
 ```powershell
@@ -27,7 +41,10 @@ py -3.12 -m venv .venv
 
 ## Reproduce
 `scripts\run_all.ps1` rebuilds everything (add `-SkipDownload`, `-SkipTraining` or `-SkipAblations`
-to reuse earlier outputs). The individual steps:
+to reuse earlier outputs). A full run takes 3 to 4 hours on a Ryzen 5 7500F with an RTX 5060
+(8 GB) and needs about 10 GB of disk space; Graph WaveNet alone trains for about 50 minutes.
+The raw data are not in the repository, the script downloads them from the open data portals.
+All metric tables of our run are in `outputs/metrics/`. The main steps:
 
 ```powershell
 .venv\Scripts\python -m ftr.data.download_ibb          # 44 monthly CSVs (2021-06..2025-01), ~5 GB -> data/raw
@@ -35,7 +52,7 @@ to reuse earlier outputs). The individual steps:
 .venv\Scripts\python -m ftr.data.build all             # parquet, EDA, 516-cell region, tensors
 .venv\Scripts\python -m ftr.forecast_eval              # free-flow, historical average, seasonal naive, LightGBM
 .venv\Scripts\python -m ftr.train --model lstm         # graph-free LSTM
-.venv\Scripts\python -m ftr.train --model gwnet        # Graph WaveNet (hours on an 8 GB GPU)
+.venv\Scripts\python -m ftr.train --model gwnet        # Graph WaveNet (~50 min on an 8 GB GPU)
 .venv\Scripts\python -m ftr.forecast_eval --combine lstm gwnet
 .venv\Scripts\python -m ftr.routing.graph              # OSM drive network (Overpass), cached
 .venv\Scripts\python -m ftr.routing.regret --methods freeflow snaive histavg lgbm lstm gwnet
@@ -56,6 +73,9 @@ prints the file list to fetch in a browser into `data/raw/`.
 .venv\Scripts\python -m ftr.paper     # paper/generated/*.tex and paper/figures/*.pdf
 cd paper; tectonic main.tex           # or upload the paper/ folder to Overleaf (pdfLaTeX)
 ```
+
+`scripts\make_submission.py --video <YouTube link>` puts the video link into the abstract, checks
+the course rules (4 pages, links open without a login) and writes the final PDF to `submission/`.
 
 ## Layout
 `src/ftr/data` (download, cleaning, cells, dataset), `src/ftr/models` (baselines, LightGBM,

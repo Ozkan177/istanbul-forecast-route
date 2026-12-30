@@ -72,12 +72,12 @@ fark yaratmadığını bulmuştu).
 **Figür:** `outputs/figures/forecast_vs_regret.png` (gerekirse `regret_cdf.png` yedek slayt)
 
 **Not:** Ana mesaj bu slayt: "Daha iyi tahmin → daha iyi ETA; daha iyi rota için büyük hatalardan
-kaçınmak yeterli." Güven aralığını söyle: LightGBM − tarihsel ort. regret farkı −0,7 s [−1,9; +0,5].
+kaçınmak yeterli." Güven aralığını söyle: LightGBM − tarihsel ort. regret farkı −0,7 s [−2,2; +0,8].
 
 ## 6. Ablations
 
-- No holiday features: 1 Jan MAE 3.11 → 5.77, regret +1.7 s (significant).
-- No weather: regret +1.2 s (significant). No graph: better (2.55 → 2.49).
+- No holiday features: 1 Jan MAE 3.11 → 5.77, regret +1.7 s (76% of it from the trips on 1 January; not quite significant over the month).
+- No weather: regret +1.2 s (just significant). No graph: better (2.55 → 2.49).
 - Raw cell speed instead of the ratio method: regret 6.2 → 7.9 s. Horizon: MAE 2.42 (next 24 h),
   2.53 (day t+1), 2.62 (one week ahead).
 

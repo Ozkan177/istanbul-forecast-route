@@ -38,7 +38,8 @@ Student ID: 20220808037}}
 \maketitle
 
 \begin{abstract}
-Video presentation: \url{https://youtu.be/YOUR_VIDEO_ID}.
+% the spacing commands keep the link in one piece on its own line
+Video presentation: \hfil\penalty0\hfilneg\mbox{\url{https://youtu.be/YOUR_VIDEO_ID}}.
 When a trip is planned the evening before, the planner needs tomorrow's traffic. How good does that forecast have to be? We study this for Istanbul. From open municipal data we forecast the 24 hourly mean speeds of the next day for \NCells map cells in the city centre, turn them into speeds on the \NEdges edges of the OpenStreetMap road network, and plan routes with a time-dependent A* search. We compare six forecasters, from free flow and a historical average to LightGBM, an LSTM and Graph WaveNet. Each is scored by its forecast error and by its routing regret, which is the time its routes lose against the best route under the traffic that really occurred. In our test month, January 2025, LightGBM has the lowest mean absolute error (\MAElgbm\,km/h), followed by the LSTM (\MAElstm) and Graph WaveNet (\MAEgwnet); the historical average reaches \MAEha. The three learned models also cut the arrival time error by \ETAgainLo to \ETAgainHi\,s per trip. Their routes are hardly better, though. Mean regret over \NQueries trips is \RGlgbm to \RGgwnet\,s, against \RGha\,s for the historical average, and this difference is not significant. Weather inputs lower the regret slightly, holiday inputs matter mainly on the holiday itself, and the graph between the cells did not help.
 \end{abstract}
 
@@ -59,7 +60,7 @@ Our contributions are:
 \item a comparison of six forecasters, including an LSTM and Graph WaveNet, by forecast error, arrival time (ETA) error and routing regret, with confidence intervals;
 \item evidence that a lower forecast error improves the arrival time but leaves most routes as they are, and ablations that show what holidays, weather and the cell graph add.
 \end{itemize}
-The code is available at \url{https://github.com/Ozkan177/istanbul-forecast-route}.
+All code, including the scripts that download the data, is available at \url{https://github.com/Ozkan177/istanbul-forecast-route}.
 
 \begin{figure*}[t]
 \centering
@@ -71,7 +72,7 @@ The code is available at \url{https://github.com/Ozkan177/istanbul-forecast-rout
 \section{Related Work}
 The work closest to our data is by Olug \emph{et al.}~\cite{olug2024}, who build a graph benchmark from the same IBB files and classify congestion one hour ahead. Utku~\cite{utku2023} forecasts short-term traffic in Istanbul with an LSTM. Neither study plans routes. Istanbul is also one of the cities in Traffic4cast~\cite{t4c2021}, but that competition asks for at most one hour ahead on a pixel grid and has no routing step either.
 
-Graph networks such as DCRNN~\cite{li2018} and Graph WaveNet~\cite{wu2019} are standard models for short horizons. Graph WaveNet can learn a part of its graph from the data. This suits our cells, because two neighbours are not always connected by a road.
+DCRNN~\cite{li2018} and Graph WaveNet~\cite{wu2019} are two standard graph networks for short horizons. Graph WaveNet can learn a part of its graph from the data. This suits our cells, because two neighbours are not always connected by a road.
 
 On the routing side, Singer \emph{et al.}~\cite{singer2026} plan routes in Seoul on predicted traffic and report the excess travel time, which is close to our regret. Their forecaster is a low-rank statistical model. What we add is the day-ahead horizon, calendar and weather inputs, and a comparison of deep models with simple baselines by the routes they produce.
 

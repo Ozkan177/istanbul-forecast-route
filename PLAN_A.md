@@ -26,7 +26,8 @@ sunum ile makaleyi birlikte bitirmek.
 **Ana bulgular** (makalenin hikâyesi):
 - Öğrenen modeller tahmin hatasını ve varış süresi (ETA) hatasını anlamlı biçimde düşürüyor,
   ama rota regret'ini düşürmüyor: rota seçimi ancak büyük hatalarda bozuluyor.
-- Tatil ve hava özellikleri regret'i anlamlı biçimde azaltıyor (tatil olmadan 1 Ocak MAE'si 3,11 → 5,77).
+- Tatil bilgisi asıl tatil gününde işe yarıyor (tatil olmadan 1 Ocak MAE'si 3,11 → 5,77; regret artışının %76'sı o günden).
+  Hava bilgisi regret'i az ama anlamlı azaltıyor (1,2 s).
 - Graf işe yaramıyor: Graph WaveNet grafsız daha iyi (2,55 → 2,49).
 - Ayrıntılar ve bütün sayılar: `docs/LOG.md`.
 

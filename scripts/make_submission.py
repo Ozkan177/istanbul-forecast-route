@@ -20,7 +20,7 @@ import requests
 
 ROOT = Path(__file__).resolve().parents[1]
 TEX = ROOT / "paper" / "main.tex"
-VIDEO_RE = re.compile(r"(Video presentation: \\url\{)[^}]*(\}\.)")
+VIDEO_RE = re.compile(r"(Video presentation: [\w\\{]*\\url\{)[^}]*(\}+\.)")
 LEFTOVERS = ["YOUR_VIDEO_ID", "Given Name Surname", "This document is a model", "component, formatting, style",
              "IEEEtran_HOWTO", "lorem ipsum", "TODO"]
 PAGES, MAX_SECONDS = 4, 300
@@ -89,7 +89,7 @@ def main(argv: list[str] | None = None) -> int:
             raise SystemExit("the abstract does not start with 'Video presentation: \\\\url{...}.'")
         TEX.write_text(tex, "utf-8", newline="\n")
     problems: list[str] = []
-    if not re.search(r"\\begin\{abstract\}\s*Video presentation: \\url\{", tex):
+    if not re.search(r"\\begin\{abstract\}\s*(%[^\n]*\s*)?Video presentation: [\w\\{]*\\url\{", tex):
         problems.append("the video link is not the first sentence of the abstract")
     problems += [f"placeholder or template text left in the paper: {s}" for s in LEFTOVERS if s.lower() in tex.lower()]
     print(">> compiling")
