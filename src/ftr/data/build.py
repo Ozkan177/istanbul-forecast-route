@@ -363,7 +363,7 @@ def _plot_cells(cfg: dict, stats: pd.DataFrame, P: dict) -> None:
     plt.close(fig)
 
     m = folium.Map(location=[(bb["lat_min"] + bb["lat_max"]) / 2, (bb["lon_min"] + bb["lon_max"]) / 2],
-                   zoom_start=12, tiles="OpenStreetMap")
+                   zoom_start=12, tiles="CartoDB positron")
     for _, r in sel.iterrows():
         a, b, c, d = gh.decode_bbox(r.geohash)
         col = matplotlib.colors.to_hex(cmap(norm(r.mean_speed)))

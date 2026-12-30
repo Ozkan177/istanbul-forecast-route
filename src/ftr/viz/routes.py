@@ -19,6 +19,7 @@ from ftr.config import load_config
 from ftr.routing.regret import build_context, load_forecasts, real_cell_speeds, sample_queries
 from ftr.routing.speeds import edge_speeds
 from ftr.routing.tdastar import SpeedTable, retime, td_astar
+from ftr.viz.basemap import road_map
 
 COLOURS = {"oracle": "#111111", "freeflow": "#d62728", "histavg": "#1f77b4", "snaive": "#9467bd",
            "lgbm": "#2ca02c", "lstm": "#ff7f0e", "gwnet": "#17becf"}
@@ -61,7 +62,7 @@ def main(argv: list[str] | None = None) -> int:
 
     net = ctx.net
     centre = [(net.lat[q.src] + net.lat[q.dst]) / 2, (net.lon[q.src] + net.lon[q.dst]) / 2]
-    fmap = folium.Map(location=centre, zoom_start=13, tiles="OpenStreetMap")
+    fmap = road_map(cfg, net, centre, 13)
     dep = q.day + pd.Timedelta(seconds=q.t0)
     for name, (path, planned, real_s) in routes.items():
         pts = [tuple(p[::-1]) for e in path for p in net.geoms[e]]

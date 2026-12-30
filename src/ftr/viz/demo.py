@@ -21,6 +21,7 @@ from ftr.config import load_config
 from ftr.routing.regret import build_context, load_forecasts, real_cell_speeds
 from ftr.routing.speeds import edge_speeds
 from ftr.routing.tdastar import SpeedTable, retime, td_astar
+from ftr.viz.basemap import road_map
 from ftr.viz.style import METHOD_COLOURS, label
 
 PLACES = {
@@ -60,7 +61,7 @@ def main(argv: list[str] | None = None) -> int:
                                         r["speed_method"], clip)) for m in methods}
     nodes = {p: nearest_node(ctx, *ll) for p, ll in PLACES.items()}
 
-    fmap = folium.Map(location=[41.035, 28.95], zoom_start=12, tiles="OpenStreetMap")
+    fmap = road_map(cfg, ctx.net, [41.035, 28.95], 12)
     layers, summary = {}, []
     for a, b in PAIRS:
         for h in HOURS:
@@ -81,44 +82,46 @@ def main(argv: list[str] | None = None) -> int:
                                 opacity=0.55 if name == "oracle" else 0.9, tooltip=txt).add_to(fg)
                 summary.append({"pair": f"{a} -> {b}", "hour": h, "method": name,
                                 "planned_min": planned / 60, "real_min": real_s / 60})
-            folium.Marker(PLACES[a], tooltip=f"Start: {a}", icon=folium.Icon(color="green")).add_to(fg)
-            folium.Marker(PLACES[b], tooltip=f"Destination: {b}", icon=folium.Icon(color="red")).add_to(fg)
+            folium.Marker(PLACES[a], tooltip=folium.Tooltip(a, permanent=True, direction="right"), icon=folium.Icon(color="green")).add_to(fg)
+            folium.Marker(PLACES[b], tooltip=folium.Tooltip(b, permanent=True, direction="right"), icon=folium.Icon(color="red")).add_to(fg)
             fg.add_to(fmap)
             layers[key] = fg.get_name()
 
     map_name = fmap.get_name()
     pair_opts = "".join(f"<option value='{a}|{b}'>{a} → {b}</option>" for a, b in PAIRS)
-    hour_opts = "".join(f"<option value='{h}'{' selected' if h == 8 else ''}>{h:02d}:00</option>" for h in HOURS)
+    hour_opts = "".join(f"<option value='{h}'{' selected' if h == 12 else ''}>{h:02d}:00</option>" for h in HOURS)
     legend = "".join(
         f"<div><span style='display:inline-block;width:18px;height:4px;background:{METHOD_COLOURS.get(m, '#666')};"
         f"vertical-align:middle;margin-right:6px'></span>{label(m)}</div>" for m in ["oracle", *methods])
     panel = f"""
-<div style="position:fixed;top:12px;right:12px;z-index:1000;background:#fff;padding:10px 12px;
-            border:1px solid rgba(11,11,11,.15);border-radius:6px;font:13px system-ui,'Segoe UI',sans-serif;
-            color:#191919;max-width:280px">
+<div id="ftr-panel" style="position:fixed;top:12px;right:12px;z-index:1000;background:#fff;padding:10px 12px;
+            border:1px solid rgba(11,11,11,.15);border-radius:6px;font:15px system-ui,'Segoe UI',sans-serif;
+            color:#191919;max-width:430px">
   <div style="font-weight:600;margin-bottom:6px">Forecast, then route · {day:%a %d %b %Y}</div>
   <label>Trip <select id="ftr-pair">{pair_opts}</select></label><br>
   <label>Departure <select id="ftr-hour">{hour_opts}</select></label>
   <div style="margin-top:8px;color:#666">{legend}</div>
   <div id="ftr-times" style="margin-top:8px"></div>
-  <div style="margin-top:6px;color:#666;font-size:11px">Hover a route for its times. Oracle = route planned
+  <div style="margin-top:6px;color:#666;font-size:12px">Hover a route for its times. Oracle = route planned
   with the speeds that actually happened.</div>
 </div>
 <script>
 (function() {{
   var layers = {json.dumps(layers)};
   var times = {json.dumps(summary)};
+  var names = {json.dumps({m: label(m) for m in ['oracle', *methods]})};
   function show() {{
     var map = {map_name};
     var key = document.getElementById('ftr-pair').value + '|' + document.getElementById('ftr-hour').value;
     Object.keys(layers).forEach(function(k) {{ var l = window[layers[k]]; if (map.hasLayer(l)) map.removeLayer(l); }});
     var layer = window[layers[key]];
     map.addLayer(layer);
-    map.fitBounds(layer.getBounds(), {{padding: [40, 40]}});
     var parts = key.split('|'), rows = times.filter(function(r) {{
       return r.pair === parts[0] + ' -> ' + parts[1] && r.hour === +parts[2]; }});
     document.getElementById('ftr-times').innerHTML = rows.map(function(r) {{
-      return r.method + ': planned ' + r.planned_min.toFixed(1) + ' min, real ' + r.real_min.toFixed(1) + ' min'; }}).join('<br>');
+      return names[r.method] + ': planned ' + r.planned_min.toFixed(1) + ' min, real ' + r.real_min.toFixed(1) + ' min'; }}).join('<br>');
+    var side = document.getElementById('ftr-panel').offsetWidth;  // keep the route clear of the panel
+    map.fitBounds(layer.getBounds(), {{paddingTopLeft: [40, 50], paddingBottomRight: [side + 40, 40]}});
   }}
   document.getElementById('ftr-pair').addEventListener('change', show);
   document.getElementById('ftr-hour').addEventListener('change', show);
