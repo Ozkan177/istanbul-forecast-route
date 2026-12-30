@@ -1,8 +1,8 @@
 """Build the PDF for the final submission and check it against the course rules.
 
-    .venv\\Scripts\\python scripts\\make_submission.py --video https://youtu.be/XXXXXXXXXXX
+    .venv\\Scripts\\python scripts\\make_submission.py --dir ..\\paper --video https://youtu.be/XXXXXXXXXXX
 
-Puts the video link into the first sentence of the abstract, compiles paper/main.tex with Tectonic
+Puts the video link into the first sentence of the abstract, compiles main.tex with Tectonic
 and writes submission/<ID1>-<ID2>_DLFinalPaper.pdf. The file is only written if every check passes:
 4 pages, no placeholder or template text left, video and code links open without a login,
 video not longer than 5 minutes.
@@ -19,7 +19,6 @@ from pathlib import Path
 import requests
 
 ROOT = Path(__file__).resolve().parents[1]
-TEX = ROOT / "paper" / "main.tex"
 VIDEO_RE = re.compile(r"(Video presentation: [\w\\{]*\\url\{)[^}]*(\}+\.)")
 LEFTOVERS = ["YOUR_VIDEO_ID", "Given Name Surname", "This document is a model", "component, formatting, style",
              "IEEEtran_HOWTO", "lorem ipsum", "TODO"]
@@ -65,10 +64,10 @@ def check_code(tex: str) -> list[str]:
     return [f"the code link does not open without a login: {u} (make the repository public)" for u in bad]
 
 
-def compile_pdf() -> int:
+def compile_pdf(path: Path) -> int:
     """Compile and return the number of pages."""
-    log = TEX.with_suffix(".log")
-    r = subprocess.run(["tectonic", "--keep-logs", TEX.name], cwd=TEX.parent, capture_output=True, text=True,
+    log = path.with_suffix(".log")
+    r = subprocess.run(["tectonic", "--keep-logs", path.name], cwd=path.parent, capture_output=True, text=True,
                        encoding="utf-8", errors="replace")
     if r.returncode != 0:
         raise RuntimeError(r.stderr[-2000:])
@@ -80,20 +79,22 @@ def compile_pdf() -> int:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--video", help="YouTube link; omit to check the paper as it is")
+    ap.add_argument("--dir", type=Path, default=ROOT / "paper", help="folder of the LaTeX paper")
     args = ap.parse_args(argv)
-    tex = TEX.read_text("utf-8")
+    path = args.dir.resolve() / "main.tex"
+    tex = path.read_text("utf-8")
     if args.video:
         link = f"https://youtu.be/{video_id(args.video)}"
         tex, n = VIDEO_RE.subn(lambda m: m.group(1) + link + m.group(2), tex)
         if n != 1:
             raise SystemExit("the abstract does not start with 'Video presentation: \\\\url{...}.'")
-        TEX.write_text(tex, "utf-8", newline="\n")
+        path.write_text(tex, "utf-8", newline="\n")
     problems: list[str] = []
     if not re.search(r"\\begin\{abstract\}\s*(%[^\n]*\s*)?Video presentation: [\w\\{]*\\url\{", tex):
         problems.append("the video link is not the first sentence of the abstract")
     problems += [f"placeholder or template text left in the paper: {s}" for s in LEFTOVERS if s.lower() in tex.lower()]
     print(">> compiling")
-    pages = compile_pdf()
+    pages = compile_pdf(path)
     print(f"   {pages} pages")
     if pages != PAGES:
         problems.append(f"the paper has {pages} pages, it must have {PAGES}")
@@ -109,7 +110,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     out = ROOT / "submission" / name
     out.parent.mkdir(exist_ok=True)
-    shutil.copy2(TEX.with_suffix(".pdf"), out)
+    shutil.copy2(path.with_suffix(".pdf"), out)
     print(f"\nREADY: {out}")
     return 0
 

@@ -20,7 +20,7 @@ sunum ile makaleyi birlikte bitirmek.
 | 4 DL modelleri | ✅ | LSTM 2,53 (3 dk eğitim), Graph WaveNet 2,55 (52 dk); ikisi de tarihsel ortalamayı anlamlı biçimde geçiyor, LightGBM'i geçemiyor |
 | 5 Deneyler | ✅ | Regret: LightGBM 5,9 s, LSTM 6,0, GWNet 6,2, tarihsel ort. 6,6, serbest akış 38,5 s |
 | 6 Sunum | 🟡 | Anlatım planı ve figürler hazır (`docs/sunum_plani.md`); slaytlar ve ekran kaydı yapılacak |
-| 7 Makale | 🟡 | `paper/main.pdf` taslak, 4 sayfa; ikimizin okuyup onaylaması gerekiyor |
+| 7 Makale | 🟡 | 4 sayfalık taslak (repoda değil, Özkan gönderir); ikimizin okuyup onaylaması gerekiyor |
 
 **Ana bulgular** (makalenin hikâyesi):
 - Öğrenen modeller tahmin hatasını ve varış süresi (ETA) hatasını anlamlı biçimde düşürüyor,
@@ -92,7 +92,7 @@ Tarihler sunuma (18–21 Aralık) göre önerilen sıradır.
 - [ ] Özkan'la prova (8–10 dk)
 
 ### A6. Makale (final sonrası)
-- [ ] `paper/main.pdf` baştan sona okundu; özellikle Data, Method ve Experiments
+- [ ] Makale baştan sona okundu; özellikle Data, Method ve Experiments
 - [ ] Bulduğun düzeltmeler PR olarak geldi; `python -m ftr.paper` ve derleme sonrası hâlâ 4 sayfa
 
 ### A7. İsteğe bağlı geliştirme (zaman kalırsa, 8–15 Ara)

@@ -5,7 +5,7 @@ tarih ve yükleme sayfası ayrıca duyurulacak.
 
 | Ne | Kural | Durum |
 |---|---|---|
-| Makale | 4 sayfa, IEEE şablonu, LaTeX, PDF | Hazır: `paper/main.pdf`. İkiniz okuyacaksınız |
+| Makale | 4 sayfa, IEEE şablonu, LaTeX, PDF | Taslak hazır (masaüstünde `paper` klasörü). İkiniz okuyup kendiniz yazacaksınız |
 | Video | En fazla 5 dakika, YouTube, Public ya da Unlisted | Siz çekeceksiniz |
 | Video linki | Abstract'ın ilk cümlesi | Yeri hazır, link gelince betik koyuyor |
 | Kod linki | Makalenin içinde, girişsiz açılmalı | Makalede var. Repo public yapılmalı |
@@ -15,8 +15,8 @@ Her takımdan **tek PDF** yüklenir. Kim yükleyecekse önceden kararlaştırın
 
 ## 1. Makaleyi okuyun
 
-`paper/main.pdf` dosyasını ikiniz de baştan sona okuyun. Anlamadığınız cümle kalmasın: size uymayan
-cümleyi `paper/main.tex` içinde kendi sözünüzle değiştirin. Sayıları elle değiştirmeyin, onlar
+`main.pdf` ve Türkçesi `rapor_TR.pdf` Özkan'ın masaüstündeki `paper` klasöründe, repoda değil. İkiniz de
+baştan sona okuyun, sonra metni kendi sözlerinizle yazın. Sayıları elle değiştirmeyin, onlar
 sonuç dosyalarından geliyor.
 
 ## 2. Videoyu çekin
@@ -57,7 +57,7 @@ GitHub'da Settings > General > en altta "Change repository visibility" > Public.
 ## 5. Son PDF'i üretin
 
 ```powershell
-.venv\Scripts\python scripts\make_submission.py --video https://youtu.be/VIDEO
+.venv\Scripts\python scripts\make_submission.py --dir ..\paper --video https://youtu.be/VIDEO
 ```
 
 Betik linki abstract'a koyar, PDF'i derler ve şunları kontrol eder: 4 sayfa mı, şablon yazısı kalmış

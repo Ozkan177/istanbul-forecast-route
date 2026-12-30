@@ -4,13 +4,15 @@
 #   -SkipDownload   reuse data/raw (the IBB CSVs are ~5 GB)
 #   -SkipTraining   reuse outputs/preds and checkpoints of the deep models (GWNet takes about an hour)
 #   -SkipAblations  main results only
+#   -PaperDir       folder of the LaTeX paper (not part of the repository); gets the tables and figures
 # Approximate times on Ryzen 5 7500F + RTX 5060: download 5-20 min, build 10 min,
 # baselines 4 min, LSTM 3 min, Graph WaveNet 50-60 min, regret 5 min per run, ablations: see LOG.md.
 
 param(
     [switch]$SkipDownload,
     [switch]$SkipTraining,
-    [switch]$SkipAblations
+    [switch]$SkipAblations,
+    [string]$PaperDir = "paper"
 )
 
 $ErrorActionPreference = "Stop"
@@ -68,16 +70,18 @@ Step "method schema" @("-m", "ftr.viz.schema")
 Step "example route" @("-m", "ftr.viz.routes", "--methods", "freeflow", "histavg", "gwnet")
 Step "demo map" @("-m", "ftr.viz.demo")
 
-# 6) paper: numbers, tables and figures from the results, then PDF if Tectonic is installed
-Step "paper numbers and tables" @("-m", "ftr.paper")
-if (Get-Command tectonic -ErrorAction SilentlyContinue) {
+# 6) paper: LaTeX tables, numbers and figures from the results, then the PDF if main.tex is there
+Step "paper numbers and tables" @("-m", "ftr.paper", "--dir", $PaperDir)
+if (-not (Test-Path (Join-Path $PaperDir "main.tex"))) {
+    Write-Host "   no main.tex in ${PaperDir}: tables and figures written, no PDF built" -ForegroundColor Yellow
+} elseif (Get-Command tectonic -ErrorAction SilentlyContinue) {
     Write-Host ">> paper PDF (tectonic)" -ForegroundColor Cyan
-    Push-Location (Join-Path $root "paper")
+    Push-Location $PaperDir
     & tectonic main.tex
     $code = $LASTEXITCODE
     Pop-Location
     if ($code -ne 0) { throw "Failed: tectonic (exit code $code)" }
 } else {
-    Write-Host "   tectonic not found: build paper\main.tex on Overleaf or install Tectonic" -ForegroundColor Yellow
+    Write-Host "   tectonic not found: build main.tex on Overleaf or install Tectonic" -ForegroundColor Yellow
 }
-Write-Host "All done. Tables in outputs\metrics, figures in outputs\figures, paper in paper\main.pdf." -ForegroundColor Green
+Write-Host "All done. Tables in outputs\metrics, figures in outputs\figures, LaTeX tables in $PaperDir\generated." -ForegroundColor Green

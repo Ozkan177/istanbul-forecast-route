@@ -22,10 +22,12 @@ def test_video_id_rejects_other_links():
         ms.video_id("https://youtu.be/YOUR_VIDEO_ID")
 
 
-def test_paper_has_video_sentence_and_ids():
-    tex = ms.TEX.read_text("utf-8")
-    assert len(ms.VIDEO_RE.findall(tex)) == 1
-    assert ms.file_name(tex) == "20220808057-20220808037_DLFinalPaper.pdf"
+def test_video_sentence_and_file_name():
+    tex = (r"Student ID: 111} \and Student ID: 222}} \begin{abstract}"
+           r"Video presentation: \hfil\mbox{\url{https://youtu.be/YOUR_VIDEO_ID}}. Text.\end{abstract}")
+    new, n = ms.VIDEO_RE.subn(lambda m: m.group(1) + "LINK" + m.group(2), tex)
+    assert n == 1 and r"\url{LINK}}. Text." in new
+    assert ms.file_name(tex) == "111-222_DLFinalPaper.pdf"
 
 
 def test_day_bootstrap_is_wider_when_days_differ():

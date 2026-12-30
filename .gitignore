@@ -18,11 +18,9 @@ outputs/**
 cache/
 .vscode/
 .DS_Store
-paper/*.aux
-paper/*.log
-paper/*.out
-paper/*.bbl
-paper/*.blg
+
+# generated LaTeX tables and figures; the paper itself is not part of the repository
+paper/
 
 # course hand-out stays local (not ours to publish)
 docs/DL_Project_Hand-Out.pdf

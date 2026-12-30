@@ -22,7 +22,7 @@ against the traffic that actually happened.
 | Graph WaveNet | 2.55 | 59 | 6.2 |
 
 The learned models reduce the forecast error and the arrival time error. Their routes are not
-significantly better than those of the historical average. The paper is `paper/main.pdf`.
+significantly better than those of the historical average.
 
 ## Data
 - IBB Hourly Traffic Density (data.ibb.gov.tr), IBB Open Data License
@@ -67,17 +67,14 @@ Tables are written to `outputs/metrics/` (tracked in git), figures to `outputs/f
 predictions to `outputs/preds/`. If the IBB portal refuses scripted downloads, the downloader
 prints the file list to fetch in a browser into `data/raw/`.
 
-## Paper
-`paper/main.tex` is the 4-page IEEE conference paper. Its numbers and tables are generated from
-`outputs/metrics` and the figures copied from `outputs/figures`:
+## Tables and figures of the paper
+All numbers, tables and figures of the paper are generated from `outputs/metrics` and `outputs/figures`:
 
 ```powershell
 .venv\Scripts\python -m ftr.paper     # paper/generated/*.tex and paper/figures/*.pdf
-cd paper; tectonic main.tex           # or upload the paper/ folder to Overleaf (pdfLaTeX)
 ```
 
-`scripts\make_submission.py --video <YouTube link>` puts the video link into the abstract, checks
-the course rules (4 pages, links open without a login) and writes the final PDF to `submission/`.
+The text of the paper is not in this repository.
 
 ## Layout
 `src/ftr/data` (download, cleaning, cells, dataset), `src/ftr/models` (baselines, LightGBM,
